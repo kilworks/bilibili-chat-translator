@@ -1,5 +1,5 @@
 """A real Bilibili live, signed out, with the built extension: are viewers' messages translated in
-each reading language, and Bilibili's own notices left alone?
+each reading language, and Bilibili's own lines (gifts, stickers, room rules) left alone?
 
     py -X utf8 test/e2e/bilibili_live.py [--langs fr,en,ja,ar] [--minutes 5] [--room URL]
                                        [--dist dist] [--out .agent/RECON/live]
@@ -7,7 +7,7 @@ each reading language, and Bilibili's own notices left alone?
 The reading language is changed the way a viewer does it, from the flag in the bar. Per language:
 the messages that arrived, how many were translated, the notices that arrived, how many of those
 were (must be 0), and a capture of the chat with the viewers' names masked. `--out` also gets
-`dom.html` and `measure.json`, which scripts/dom-drift.ts reads. The room announcement seen at entry counts as a
+`dom.html` and `measure.json`, which scripts/dom-drift.ts reads. The room rules seen at entry count as a
 notice. Exit 1 when a language got no translation, when a notice was translated, or when no notice came by at all
 (nothing was proven).
 
@@ -25,33 +25,37 @@ from pathlib import Path
 
 from cloakbrowser import launch_persistent_context
 
-TEXT = ".webcast-chatroom___content-with-emoji-text"
 TRANSLATION = ".kt-translation, .kt-translation-inline"
+CHAT = "#aside-area-vm"
 
-# The extension's own rule, read from its source so this tool cannot count by another one.
-NOTICE = re.search(r"NOTICE_TEXT = (/.+/);", (Path(__file__).parents[2] / "src/content/platform/bilibili.ts").read_text(encoding="utf-8")).group(1)
+# The extension's own row rule, read from its source so this tool cannot count by another one. Anything else in
+# the list (gifts, stickers sent alone, the room rules, entry cards) is a notice: Bilibili gives each its own class.
+ROW = re.search(r"ROW_SELECTOR = '([^']+)';", (Path(__file__).parents[2] / "src/content/platform/bilibili.ts").read_text(encoding="utf-8")).group(1)
 
-# One entry per row node, kept up to date while the row is on screen: a busy room replaces about twenty in 30 s.
-WATCH = """([TEXT, TR]) => {
+# One entry per row node, kept up to date while the row is on screen.
+WATCH = """([ROW, TR]) => {
   if (window.__kt) return; const seen = new Map(); window.__kt = {log: []};
-  const add = (el) => { const texts = [...el.querySelectorAll(TEXT)].map((t) => t.textContent.trim());
-    const system = !!el.querySelector('.webcast-chatroom___bottom-message, .webcast-chatroom__room-message, .webcast-chatroom___bottom_message') || texts.some((t) => NOTICE_TEXT.test(t));
-    if (!system && !texts.join('')) return; const e = {system, translated: false}; seen.set(el, e); window.__kt.log.push(e); };
-  document.querySelectorAll('.webcast-chatroom [data-index]').forEach(add);
+  const add = (el) => { const system = !el.matches(ROW); if (!system && !el.querySelector('.danmaku-item-right')?.textContent.trim()) return;
+    const e = {system, translated: false}; seen.set(el, e); window.__kt.log.push(e); };
+  document.querySelectorAll('#chat-items > .chat-item').forEach(add);
   new MutationObserver((ms) => {
-    for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; if (n.matches('[data-index]')) add(n); else n.querySelectorAll('[data-index]').forEach(add); }
+    for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.matches('#chat-items > .chat-item')) add(n);
     for (const [el, e] of seen) { if (!el.isConnected) seen.delete(el); else if (el.querySelector(TR)) e.translated = true; }
   }).observe(document.body, {childList: true, subtree: true});
-}""".replace("NOTICE_TEXT", NOTICE)
+}"""
 
-# Viewers' messages only: a room full of follow notices looked busy and had nobody talking.
-COUNT_ROWS = """(TEXT) => { window.__n = 0; new MutationObserver((ms) => { for (const m of ms) for (const x of m.addedNodes)
-  if (x.nodeType === 1 && x.matches('[data-index]') && x.querySelector(TEXT) && ![...x.querySelectorAll(TEXT)].some((t) => NOTICE_TEXT.test(t.textContent.trim()))) window.__n++; }).observe(document.body, {childList: true, subtree: true}); }""".replace("NOTICE_TEXT", NOTICE)
+# Viewers' messages only: gifts and stickers make a room look busy with nobody talking.
+COUNT_ROWS = """(ROW) => { window.__n = 0; new MutationObserver((ms) => { for (const m of ms) for (const x of m.addedNodes)
+  if (x.nodeType === 1 && x.matches(ROW) && x.querySelector('.danmaku-item-right')?.textContent.trim()) window.__n++; }).observe(document.body, {childList: true, subtree: true}); }"""
+
+# The room list Bilibili serves signed out, most watched first (measured 2026-12-15).
+ROOMS = "https://api.live.bilibili.com/room/v1/Area/getListByAreaID?areaId=0&sort=online&pageSize=20&page=1"
 
 # The masking is a file of its own so src/content/bilibiliLiveMask.test.ts can run it offline on an invented chat.
 MASK = (Path(__file__).parent / "bilibili-mask.js").read_text(encoding="utf-8")
 
-SNAPSHOT = """() => { const c = document.querySelector('.webcast-chatroom').cloneNode(true);
+# Masked first (names live in data-uname and data-uid too), then stripped of what the extension added.
+SNAPSHOT = """() => { const c = document.querySelector('#aside-area-vm').cloneNode(true);
   c.querySelectorAll('[class^="kt-"], [class*=" kt-"], [id^="kt-"]').forEach((e) => e.remove());
   for (const e of [c, ...c.querySelectorAll('*')]) for (const a of [...e.attributes]) if (a.name.startsWith('data-kt')) e.removeAttribute(a.name);
   return c.outerHTML; }"""
@@ -70,17 +74,15 @@ def launch(dist):
 
 
 def busiest(page):
-    """The room of the home page where the most messages came by in ten seconds."""
-    page.goto("https://live.bilibili.com/", wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_timeout(8000)
-    rooms = page.evaluate(r"""() => [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.href.split('?')[0])
-      .filter((h) => /^https:\/\/live\.bilibili\.com\/\d{6,}$/.test(h)))].slice(0, 10)""")
+    """Of the most watched rooms, the one where the most viewers wrote in ten seconds."""
+    data = page.request.get(ROOMS, timeout=30000).json().get("data") or []
+    rooms = [f"https://live.bilibili.com/{r['roomid']}" for r in data if r.get("roomid")][:10]
     best = (0, None)
     for room in rooms:
         try:
             page.goto(room, wait_until="domcontentloaded", timeout=60000)
             page.wait_for_timeout(8000)
-            page.evaluate(COUNT_ROWS, TEXT)
+            page.evaluate(COUNT_ROWS, ROW)
             page.wait_for_timeout(10000)
             n = page.evaluate("() => window.__n") or 0
             if n > best[0]:
@@ -90,7 +92,7 @@ def busiest(page):
         if best[0] >= 15:
             break
     if not best[1]:
-        sys.exit("no room with a chat on the home page")
+        sys.exit("no room in the list had a chat")
     return best[1]
 
 
@@ -118,12 +120,12 @@ def main():
         room = a.room or busiest(page)
         page.goto(room, wait_until="domcontentloaded", timeout=60000)
         page.locator("#kt-floating-bar").wait_for(timeout=60000)
-        page.evaluate(WATCH, [TEXT, TRANSLATION])
-        # The room's announcement is on screen once, at entry: read it before the log is reset per language.
+        page.evaluate(WATCH, [ROW, TRANSLATION])
+        # The room rules are on screen once, at entry: read them before the log is reset per language.
         page.wait_for_timeout(5000)
         before = page.evaluate("() => window.__kt.log.filter((e) => e.system)")
         if any(e["translated"] for e in before):
-            failures.append("room announcement translated before any language was picked")
+            failures.append("room rules translated before any language was picked")
         for code in langs:
             pick_language(page, code)
             page.evaluate("() => { window.__kt.log.length = 0; }")
@@ -133,9 +135,9 @@ def main():
                 time.time() < start + 3 * share and not page.evaluate("() => window.__kt.log.some((e) => !e.system && e.translated)")
             ):
                 page.wait_for_timeout(1000)
-                if not shot and page.locator(f".webcast-chatroom :is({TRANSLATION})").count() >= 3:
+                if not shot and page.locator(f"{CHAT} :is({TRANSLATION})").count() >= 3:
                     page.evaluate(MASK)
-                    page.locator(".webcast-chatroom").first.screenshot(path=str(out / f"live-{code}.png"))
+                    page.locator(CHAT).first.screenshot(path=str(out / f"live-{code}.png"))
                     shot = True
             log = page.evaluate("() => window.__kt.log")
             r = {"lang": code, "rows": sum(not e["system"] for e in log), "translated": sum(e["translated"] and not e["system"] for e in log),
@@ -148,6 +150,7 @@ def main():
                 failures.append(f"{code}: {r['systemTranslated']} notices translated")
         if not before and not sum(r["system"] for r in results):
             failures.append("no notice came by: their skipping is not proven")
+        page.evaluate(MASK)
         (out / "dom.html").write_text(page.evaluate(SNAPSHOT), encoding="utf-8", newline="\n")
         (out / "measure.json").write_text(json.dumps({"date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(), "roomNotices": len(before), "results": results}, indent=1) + "\n",
                                           encoding="utf-8", newline="\n")

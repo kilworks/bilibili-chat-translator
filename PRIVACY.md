@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-14_
 
-Bilibili Chat Translator is an independent project. It is not affiliated with or endorsed by Bilibili or ByteDance.
+Bilibili Chat Translator is an independent project. It is not affiliated with or endorsed by Bilibili.
 
 ## What we collect
 

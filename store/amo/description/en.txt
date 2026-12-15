@@ -8,7 +8,7 @@ HOW IT WORKS
 2. Each new message gets its translation underneath, in your browser's language.
 3. To read in another language, pick it from the flag in that bar.
 
-Bilibili rooms move fast and their chat keeps only a few messages on screen. The notices Bilibili writes itself (arrivals, likes, gifts, the room rules) are left alone, so the translations are only for what people say.
+The busiest Bilibili rooms write about fifty messages a minute. The lines Bilibili writes itself (gifts, stickers sent on their own, the room rules) are left alone, so the translations are only for what people say.
 
 Replying is there too: type in your own language, and a preview shows the message in Chinese before you send it. Bilibili only shows its message box to people signed in with a Bilibili account, and this part has not been tried on the real site yet. Reading needs none of it.
 
@@ -28,4 +28,4 @@ There is no account with me and no server of mine, and no statistics are sent. C
 
 FREE AND OPEN SOURCE
 
-The code is under the MIT licence at github.com/kilworks/bilibili-chat-translator. Report bugs or ask for a language there. Bilibili Chat Translator is an independent project, not affiliated with Bilibili or ByteDance.
+The code is under the MIT licence at github.com/kilworks/bilibili-chat-translator. Report bugs or ask for a language there. Bilibili Chat Translator is an independent project, not affiliated with Bilibili.

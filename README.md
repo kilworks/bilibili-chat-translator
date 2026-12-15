@@ -25,8 +25,8 @@ Sister of [Kick Chat Translator](https://github.com/kilworks/kick-chat-translato
 Signed out, Bilibili shows the chat and hides the message box. Reading therefore works without an account, and that is
 how this extension was built and tested.
 
-**Writing was not tested on the real site.** Bilibili only lets people write with a Bilibili account, created in its phone
-app. The compose path is complete (type in your language, a preview shows the Chinese version, Tab or a click puts it in
+**Writing was not tested on the real site.** Bilibili only lets people write with a Bilibili account, and none was used to
+build this. The compose path is complete (type in your language, a preview shows the Chinese version, Tab or a click puts it in
 the box) and is covered by tests in a real browser on two made-up message boxes, a text area and an editable block, but
 nobody has sent a real message with it yet. If the box refuses the translation, it is copied instead, ready for Ctrl+V.
 The settings also say it was not tested.
@@ -36,8 +36,8 @@ The settings also say it was not tested.
 - **43 reading languages**, right to left included (Arabic, Hebrew, Persian), with regional variants kept apart
   (Brazilian and European Portuguese, Simplified and Traditional Chinese, Cantonese)
 - **The extension speaks them too**: settings, popup and chat bar in all 43, picked from a menu with flags
-- **Only what viewers say**: arrivals, likes, gifts, follows and the room rules, which Bilibili draws among the messages, are
-  never sent to an engine
+- **Only what viewers say**: gifts, stickers sent on their own and the room rules, which Bilibili draws among the messages,
+  are never sent to an engine
 - **Free out of the box** with Google Translate. Add your own free DeepL key for better European languages;
   MyMemory takes over when an engine fails or gives no answer within 8 seconds (and you can point Lingva at your own
   `https://` server)
@@ -91,28 +91,27 @@ exists, and the popup links to it. The Firefox build never checks.
 ## How it reads Bilibili
 
 Everything that depends on Bilibili's page is in one file, [src/content/platform/bilibili.ts](src/content/platform/bilibili.ts).
-Bilibili ships hashed class names (`NkS2Invn`, `v8LY0gZF`) that change with its builds, so that file names none of them: it
-reads the stable `webcast-chatroom*` classes and the structure.
+Bilibili's live room names its parts in plain words (`chat-item`, `danmaku-item`) and with ids, and the file reads those.
+Measured signed out on 2026-12-15, in rooms taken from Bilibili's most watched list:
 
 | What | How it is found |
 |---|---|
-| The list | `.webcast-chatroom___list`, a virtual list that keeps about twenty rows, each placed under a `[data-index]` |
-| A message | `.webcast-chatroom___item`, except the like and arrival strip, which carries `___bottom_message` |
-| Its text | the `___content-with-emoji-text` runs; emoji are images beside them and stay out |
-| Its author | the run ending in a full-width colon just before the body. Signed out, Bilibili masks names (`Y*****`): a masked name is read as no name |
-| Notices drawn as messages | the whole text: `关注了`, `为主播点赞了`, or a gift with its count (`送出了 1 个…`, `送出… x10`) |
-| Where the translation goes | the block that holds the name and the body, so "same line" and "in place" stay on the author's line |
-| The room | the number in the address. Its language is always Chinese, which settles lines written only with Han characters |
-| The message box | a text area or an editable block, in the places community userscripts name, never seen: see [How it works](#how-it-works) |
+| The list | `#chat-history-list`, the element that scrolls, around `#chat-items`. A plain list: rows are appended and the oldest go past 300 |
+| A message | `.chat-item.danmaku-item`, except a sticker sent on its own (`.chat-emoticon`) |
+| Its text | `.danmaku-item-right`; the fan medal and the name sit before it, in `.danmaku-item-left` |
+| Its author | the row's `data-uname`. Signed out, Bilibili masks every name (`n***`, 56 of 56): a masked name is read as no name |
+| Bilibili's own lines | gifts (`.gift-item`), stickers sent alone and the room rules (`.convention-msg`) carry their own classes and are never read |
+| Where the translation goes | the end of the row, after the words, so "same line" and "in place" stay on the author's line |
+| The room | the number in the address (`/blanc/<room>` too, the frame event pages use). Its language is taken as Chinese, which settles lines written only with Han characters |
+| The message box | a sign-in notice where the box goes when signed out; signed in it is expected to be a text area, never seen: see [How it works](#how-it-works) |
 
-In the rooms measured the list replaced 18 to 25 of its rows every 30 seconds. The raw captures behind these choices show
-viewers' names, so they are not in this repository.
+The busiest room measured wrote about 50 messages a minute. The raw captures behind these choices show viewers' names, so
+they are not in this repository.
 
-Translations make the list taller. Bilibili then takes the reader for someone who scrolled up and holds new messages behind a
-`1 条新消息` button, so the extension keeps the list on the newest message, lets go as soon as the reader scrolls up, and
-follows again once they are back at the end. A language change rewrites every translation and makes the browser move the
-list on its own; those moves decide nothing, so a reader who scrolled up stays where they are
-([src/content/followBottom.ts](src/content/followBottom.ts)).
+The extension also keeps the list on the newest message while translations make it taller, lets go as soon as the reader
+scrolls up, and follows again once they are back at the end ([src/content/followBottom.ts](src/content/followBottom.ts)).
+That came from Douyin, where the site otherwise held new messages behind a button; whether Bilibili's own scrolling needs it
+was not measured yet.
 
 When Bilibili changes its page, two tools say what broke:
 
@@ -121,8 +120,8 @@ py -X utf8 test/e2e/bilibili_live.py --langs fr,en,ja,ar   # a real live, signed
 npx tsx scripts/dom-drift.ts --fresh                      # the snapshot it took, against the real selectors
 ```
 
-The first one needs the CloakBrowser Python package and a build in `dist/`. It picks a busy room from the home page (or
-takes `--room <address>`), switches the reading language from the bar, and fails when a language got no translation or when
+The first one needs the CloakBrowser Python package and a build in `dist/`. It picks a busy room from Bilibili's list of the
+most watched lives (or takes `--room <address>`), switches the reading language from the bar, and fails when a language got no translation or when
 a notice was translated. Its captures mask the viewers' names and stay out of git.
 
 ## Translation engines
@@ -174,8 +173,10 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 
 - Writing in the chat is untested on the real site (above).
 - Signed out, Bilibili masks viewers' names, so muting a user only works on the names you can see.
-- The notices Bilibili draws exactly like a message are recognised by their text. A new wording would be translated until
-  it is added to `NOTICE_TEXT`.
+- Bilibili's own lines are told apart by their classes. A new kind of line drawn with the message classes would be
+  translated until `ROW_SELECTOR` leaves it out.
+- Messages that reply to another viewer, and emoji inside a message, did not show up in 16 minutes of the busiest room, so
+  their shape is not known yet.
 - No deletion mark was seen on Bilibili: if a message is removed from the list, its translation goes with the row, but a
   message only marked as deleted would keep it.
 
@@ -249,4 +250,4 @@ makes CI build and check the zips, create the GitHub release and sign their prov
 
 ## License
 
-MIT. Not affiliated with Bilibili or ByteDance.
+MIT. Not affiliated with Bilibili.

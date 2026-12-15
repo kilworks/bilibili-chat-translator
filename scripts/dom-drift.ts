@@ -5,8 +5,10 @@
  *   npx tsx scripts/dom-drift.ts [RECON dir, default .agent/RECON] [--fresh]
  *
  * Reads `live/dom.html` and `live/measure.json`, written by `test/e2e/bilibili_live.py`, and asks
- * the real functions of src/content/selectors.ts for a list holding rows, then each row's text,
- * author and injection target. `--fresh` also fails a snapshot that was not taken today. No
+ * the real functions of src/content/selectors.ts for a list holding rows, then each row's text and
+ * author. The text read must equal the `data-danmaku` Bilibili keeps on the row: a body read short
+ * or with the name in it is drift too. The translation goes at the end of the row, so there is no
+ * inner target to look for. `--fresh` also fails a snapshot that was not taken today. No
  * snapshot fails too: a gate that read nothing must not pass. Exit 1 on any failure.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -33,12 +35,12 @@ else {
   const spoken = rows.filter((r) => sel.extractMessageText(r));
   // A masked name reads as '': the author was found. Only undefined means it was not.
   const authors = spoken.filter((r) => sel.extractUsername(r) !== undefined).length;
-  const targets = spoken.filter((r) => sel.pickInjectionTarget(r) !== r).length;
+  const faithful = spoken.filter((r) => sel.extractMessageText(r) === (r.getAttribute('data-danmaku') ?? '').trim()).length;
   if (!list) miss.push('no list');
   if (spoken.length < 3) miss.push(`${spoken.length} rows with text out of ${rows.length}`);
   if (authors < spoken.length * 0.9) miss.push(`author on ${authors}/${spoken.length}`);
-  if (targets < spoken.length * 0.9) miss.push(`injection target on ${targets}/${spoken.length}`);
-  console.info(`rows ${rows.length}, text ${spoken.length}, author ${authors}, target ${targets}, taken ${date ?? 'never'}`);
+  if (faithful < spoken.length * 0.9) miss.push(`text as Bilibili keeps it on ${faithful}/${spoken.length}`);
+  console.info(`rows ${rows.length}, text ${spoken.length}, author ${authors}, faithful ${faithful}, taken ${date ?? 'never'}`);
   await win.happyDOM.close();
 }
 console.info(miss.length ? `FAIL ${miss.join(', ')}` : 'ok');
