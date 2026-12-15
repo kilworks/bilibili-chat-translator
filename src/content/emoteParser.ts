@@ -97,7 +97,7 @@ export function parseChatContent(content: string): ParsedContent {
   }
 
   const plain = plainParts.join('').replace(/\s+/g, ' ').trim();
-  // Words shaped like an emote name stay: Bilibili emoji are images, so these are products or people (vivoX200).
+  // Words shaped like an emote name stay: site emoji are images, so these are products or people (vivoX200, seen on Douyin).
   const realText = tokens
     .filter((t): t is { kind: 'text'; value: string } => t.kind === 'text')
     .map((t) => t.value)

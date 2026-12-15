@@ -1,9 +1,9 @@
 /**
  * The one place a colour is decided, for all three surfaces.
  *
- * Bilibili's cyan #25F4EE on ink #0E0E10 and surface #18181B, radii of 4 and 8 and
- * nothing else, one duration of 0.15s (.agent/PROMPT.md section 3, which also says
- * why it is not Bilibili's red). Those three colours are the anchors below;
+ * Cyan #25F4EE on ink #0E0E10 and surface #18181B, radii of 4 and 8 and nothing else,
+ * one duration of 0.15s. The cyan came with the Douyin tree this port started from (it is
+ * Douyin's, not Bilibili's). Those three colours are the anchors below;
  * everything else is derived from them and says what it is derived for. The
  * token names kept the word "green" from the Kick build: renaming 52 classes and
  * every rule for a word would buy nothing a reader sees.

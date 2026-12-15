@@ -8,7 +8,7 @@ afterEach(() => {
 describe('writing into the Bilibili message box', () => {
   it('replaces the content of an editable box through insertText', () => {
     document.body.innerHTML =
-      '<div class="webcast-chatroom___input-container"><div contenteditable="true">autre</div>' +
+      '<div class="chat-input-ctnr"><div contenteditable="true">autre</div>' +
       '<div contenteditable="true" data-kt-composer>你好</div></div>';
     const box = document.querySelector('[data-kt-composer]')!;
     // The browser's insertText replaces the selection; the test DOM has none, so it stands in.
@@ -35,7 +35,7 @@ describe('writing into the Bilibili message box', () => {
   });
 
   it('answers false without throwing when the page has no message box', () => {
-    document.body.innerHTML = '<div class="Iz6UoXRy">需先登录，才能开始聊天</div>';
+    document.body.innerHTML = '<div class="visitor-hint">游客状态无法输入弹幕，请先<span>登录</span></div>';
     expect(writeToBilibiliComposer('hello', '')).toBe(false);
   });
 });

@@ -4,8 +4,9 @@ const SLACK_PX = 30;
 /**
  * Keeps the chat on its newest message when translations change the height of the list.
  *
- * Measured live on 2026-12-14: after a language change the list grew by 340 px, Bilibili took the
- * reader for someone who had scrolled up, and held every new message behind "1 条新消息".
+ * Measured live on Douyin on 2026-12-14, the tree this port came from: after a language change the
+ * list grew by 340 px, the site took the reader for someone who had scrolled up, and held every new
+ * message behind "1 条新消息". Whether Bilibili's own scrolling needs it was not measured yet.
  * Going up past the slack is the reader's move and wins, going down to the end takes it up again.
  * Reaching the end on the way up is the browser shortening the list, which decides nothing, and
  * so is a move down that comes with a new height: the browser keeping the visible lines in place

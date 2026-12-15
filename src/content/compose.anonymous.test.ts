@@ -4,7 +4,7 @@ import { bilibiliChat } from './bilibiliFixtures';
 import { ComposeController } from './compose';
 
 // Without a Bilibili account the chat shows a sign-in notice and no message box (recon
-// 2026-12-14): nothing to write in, so nothing of ours may appear there.
+// 2026-12-15): nothing to write in, so nothing of ours may appear there.
 vi.mock('~/shared/messages', () => ({ send: async () => ({ type: 'ack' }) }));
 
 const settings = { ...defaultSettings(), composeEnabled: true, showComposerChip: true };

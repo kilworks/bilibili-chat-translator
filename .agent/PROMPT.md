@@ -69,8 +69,9 @@ observation of the running product.
 
 ## 3. Art direction
 
-Bilibili's, not yours. Of its two brand colours the mark is the cyan `#25F4EE`, on
-the dark ink `#0E0E10` and surface `#18181B`. Its red `#FE2C55` is never an
+The platform's, not yours. The mark is still the cyan `#25F4EE` this tree brought from
+Douyin, on the dark ink `#0E0E10` and surface `#18181B`; Bilibili's own colours
+(its blue and its pink) are not decided yet. Douyin's red `#FE2C55` is never an
 accent here: it stands at 1.03:1 from the error red, and a "Translating" light in
 it reads as a failure. Radii of 4 and 8
 and nothing else, one duration of `0.15s`, no drop shadow anywhere, no
