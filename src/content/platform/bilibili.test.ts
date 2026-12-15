@@ -4,24 +4,22 @@ import { detectExtensions } from './detect';
 
 describe('channelFromPath', () => {
   it('reads the room id of a live page', () => {
-    expect(channelFromPath('/100000000001')).toBe('100000000001');
-    expect(channelFromPath('/100000000001/')).toBe('100000000001');
+    expect(channelFromPath('/5050')).toBe('5050');
+    expect(channelFromPath('/5050/')).toBe('5050');
   });
 
-  // Only numeric rooms were seen (recon 2026-12-14); a named one is not ruled out, and the
-  // shared tests (sister.txt) key a channel by a word.
-  it('reads a room named by a word as well', () => {
-    expect(channelFromPath('/chaine')).toBe('chaine');
-    expect(channelFromPath('/some_room')).toBe('some_room');
+  // A big event page draws the room in an iframe on /blanc/<id> (recon 2026-12-15).
+  it('reads the room id of the iframe of an event page', () => {
+    expect(channelFromPath('/blanc/7734200')).toBe('7734200');
   });
 
-  it('names no room on the home page, a category or a search', () => {
+  it('names no room on the home page, a section or a longer path', () => {
     expect(channelFromPath('/')).toBeUndefined();
     expect(channelFromPath('')).toBeUndefined();
-    expect(channelFromPath('/search')).toBeUndefined();
-    expect(channelFromPath('/category/1_2_3_4')).toBeUndefined();
-    expect(channelFromPath('/search/abc')).toBeUndefined();
-    expect(channelFromPath('/100000000001/extra')).toBeUndefined();
+    expect(channelFromPath('/p/eden/area-tags')).toBeUndefined();
+    expect(channelFromPath('/lol')).toBeUndefined();
+    expect(channelFromPath('/blanc')).toBeUndefined();
+    expect(channelFromPath('/5050/extra')).toBeUndefined();
   });
 });
 

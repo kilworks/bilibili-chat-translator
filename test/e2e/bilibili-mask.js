@@ -1,18 +1,21 @@
 () => {
-  // Names are masked before a capture goes anywhere. Leaves only: a name is a span with no child.
-  const SAID = '(?:来了|为主播点赞了|关注了|推荐.*|点赞.*|送出.*)';
-  const ONLY_SAID = new RegExp('^[：:]?\\s*' + SAID + '$');
-  const NAME_SAID = new RegExp('^(.+?)\\s*[：:]\\s*(' + SAID + ')$|^(.+?)\\s+(' + SAID + ')$');
-  const NOTICE = '.webcast-chatroom___bottom-message, .webcast-chatroom___bottom_message';
-  for (const s of document.querySelectorAll('.webcast-chatroom span, .webcast-chatroom a')) {
-    if (s.closest('[class*="kt-"]') || s.children.length) continue;
-    const t = s.textContent.trim();
-    if (!t) continue;
-    const notice = !!s.closest(NOTICE);
-    const m = (notice || /[：:]/.test(t)) && t.match(NAME_SAID);
-    if (m) s.textContent = '*** ' + (m[2] || m[4]);
-    else if (notice) { if (!ONLY_SAID.test(t)) s.textContent = '***'; }
-    else if (/[：:]$/.test(t)) s.textContent = '***：';
-    else if (/^@/.test(t)) s.textContent = '@***';
+  // Names are masked before a capture goes anywhere: the ones on screen, and the data-* that carry
+  // them, since dom.html keeps the attributes. The medal's words name the streamer's fan club.
+  const ROOT = '#aside-area-vm';
+  const ATTR = /^data-(uname|uid|anon-uid|replymid|image|origin-.+)$/;
+  const MENTION = /@[^\s@:：]+/g;
+  for (const e of document.querySelectorAll(`${ROOT}, ${ROOT} *`)) {
+    if (e.closest('[class*="kt-"]')) continue;
+    for (const a of [...e.attributes]) {
+      if (ATTR.test(a.name)) e.setAttribute(a.name, '***');
+      else if (a.name === 'data-danmaku') e.setAttribute(a.name, a.value.replace(MENTION, '@***'));
+    }
+  }
+  for (const s of document.querySelectorAll(`${ROOT} :is(.user-name, .username, .fans-medal-content)`)) {
+    if (!s.closest('[class*="kt-"]')) s.textContent = /[:：]\s*$/.test(s.textContent) ? '*** : ' : '***';
+  }
+  const words = document.createTreeWalker(document.querySelector(ROOT) ?? document.body, NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    if (!n.parentElement?.closest('[class*="kt-"]') && n.nodeValue.includes('@')) n.nodeValue = n.nodeValue.replace(MENTION, '@***');
   }
 }

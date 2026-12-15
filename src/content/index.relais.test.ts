@@ -75,7 +75,7 @@ describe('deux copies vivantes du script dans un onglet', () => {
     vi.stubGlobal('chrome', {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
-    history.replaceState(null, '', '/kt_un');
+    history.replaceState(null, '', '/9201');
     document.body.innerHTML =
       bilibiliChat(rangee('hola amigo que tal', 0));
 
@@ -84,7 +84,7 @@ describe('deux copies vivantes du script dans un onglet', () => {
     recues.length = 0;
 
     document
-      .querySelector('.webcast-chatroom___list')!
+      .querySelector('#chat-items')!
       .insertAdjacentHTML('beforeend', rangee('seguimos aqui despues de actualizar', 1));
     await attendre(100);
 
@@ -98,7 +98,7 @@ describe('deux copies vivantes du script dans un onglet', () => {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
     const erreurs = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    history.replaceState(null, '', '/kt_un');
+    history.replaceState(null, '', '/9201');
     document.body.innerHTML =
       bilibiliChat(rangee('hola amigo que tal', 0));
 
@@ -111,7 +111,7 @@ describe('deux copies vivantes du script dans un onglet', () => {
     recues.length = 0;
 
     document
-      .querySelector('.webcast-chatroom___list')!
+      .querySelector('#chat-items')!
       .insertAdjacentHTML('beforeend', rangee('seguimos aqui despues de actualizar', 1));
     await attendre(100);
 
@@ -134,7 +134,7 @@ describe('une copie remplacee', () => {
     vi.stubGlobal('chrome', {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
-    history.replaceState(null, '', '/kt_un');
+    history.replaceState(null, '', '/9201');
     document.body.innerHTML = bilibiliChat(rangee('hola amigo que tal', 0));
     // Les signaux que la premiere copie a poses sur le document.
     const signals: AbortSignal[] = [];
@@ -149,7 +149,7 @@ describe('une copie remplacee', () => {
     expect(signals.length).toBeGreaterThan(0);
     // La premiere copie s'en apercoit a la ligne suivante.
     document
-      .querySelector('.webcast-chatroom___list')!
+      .querySelector('#chat-items')!
       .insertAdjacentHTML('beforeend', rangee('seguimos aqui despues de actualizar', 1));
     await attendre(100);
 

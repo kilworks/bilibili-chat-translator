@@ -47,17 +47,17 @@ describe('channel change before the previous channel language arrived', () => {
     vi.stubGlobal('chrome', {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
-    history.replaceState(null, '', '/aaa');
+    history.replaceState(null, '', '/1111');
     document.body.innerHTML = '<div id="channel-chatroom"><div class="no-scrollbar"></div></div>';
     vi.resetModules();
     await import('./index');
     await wait(50);
-    history.replaceState(null, '', '/bbb');
+    history.replaceState(null, '', '/2222');
     dispatchEvent(new PopStateEvent('popstate'));
-    answers.get('bbb')!('de');
-    answers.get('aaa')!('ja');
+    answers.get('2222')!('de');
+    answers.get('1111')!('ja');
     await wait(0);
-    expect(applied).toEqual([['bbb', 'de']]);
+    expect(applied).toEqual([['2222', 'de']]);
     // Let the route poll see the copy is gone before the environment is torn down.
     vi.unstubAllGlobals();
     await wait(600);
@@ -70,7 +70,7 @@ describe('a move to another Bilibili room', () => {
     vi.stubGlobal('chrome', {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
-    history.replaceState(null, '', '/100000000001');
+    history.replaceState(null, '', '/5050');
     document.body.innerHTML = bilibiliChat(messageRow('第一个房间的消息内容', '观众甲'));
     vi.resetModules();
     await import('./index');
@@ -98,7 +98,7 @@ describe('a move to another Bilibili room', () => {
       }
     }
     const watching = (match: (n: Node) => boolean) => [...live.values()].filter((nodes) => nodes.some(match)).length;
-    const onList = () => watching((n) => n instanceof Element && n.matches('.webcast-chatroom___list'));
+    const onList = () => watching((n) => n instanceof Element && n.matches('#chat-history-list'));
     const onBody = () => watching((n) => n === document.body);
     vi.stubGlobal('MutationObserver', Counting);
     vi.stubGlobal('chrome', {

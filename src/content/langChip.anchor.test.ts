@@ -15,14 +15,14 @@ describe('language chip anchoring on Bilibili', () => {
   it('takes the row of the message box', () => {
     document.body.innerHTML = bilibiliChat(messageRow('hola'), { composer: true });
     const row = findComposerRow(findComposer()!);
-    expect(row.classList.contains('webcast-chatroom___input-container')).toBe(true);
+    expect(row.classList.contains('chat-input-ctnr')).toBe(true);
   });
 
   it('mounts the chip at the head of that bar, outside the message box', () => {
     document.body.innerHTML = bilibiliChat(messageRow('hola'), { composer: true });
     mountLangChip(findComposer()!, { mode: 'pinned', code: 'ja', favorites: ['ja'] }, { onPick: () => undefined, onAuto: () => undefined });
     const host = document.querySelector('.kt-chip-host')!;
-    expect(host.parentElement?.classList.contains('webcast-chatroom___input-container')).toBe(true);
+    expect(host.parentElement?.classList.contains('chat-input-ctnr')).toBe(true);
     expect(host.parentElement?.firstElementChild).toBe(host);
   });
 });
@@ -40,7 +40,7 @@ describe('changing the reading language without an account', () => {
 
   it('opens the language list from the one bar of the chat and reports the pick', () => {
     document.body.innerHTML = bilibiliChat(messageRow('hola'));
-    const panel = document.querySelector('.webcast-chatroom')!;
+    const panel = document.querySelector('#aside-area-vm')!;
     const onTargetLang = vi.fn();
     const handlers = { onToggle: vi.fn(), onTargetLang, onOpenOptions: vi.fn(), onEnableLocal: vi.fn(), onUsageAnswer: vi.fn() };
     mountFloatingBar(panel, defaultSettings(), handlers);

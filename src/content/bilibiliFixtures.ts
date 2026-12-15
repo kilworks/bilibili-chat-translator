@@ -1,51 +1,53 @@
 /**
- * Bilibili live chat rows for unit tests, cut from captures taken signed out on 2026-12-14,
- * badge images emptied and names replaced. The hashed classes (`NkS2Invn`, `v8LY0gZF`,
- * `cL385mHb`...) are kept as captured so a selector that leans on them would pass here and
- * break on the next Bilibili build: the selectors must only read `webcast-chatroom*` and structure.
+ * Bilibili live chat rows for unit tests, cut from captures taken signed out on 2026-12-15:
+ * attributes kept as drawn, ids and times made up, names replaced, medal images left out.
+ * A message that names another viewer, or an emoji inside a text, was not seen in 16 minutes of
+ * the busiest room, so there is no builder for them.
  */
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-let nextIndex = 0;
+let nextId = 0;
 
-const BADGES =
-  '<span style="cursor: pointer; display: inline-block; height: 20px; vertical-align: middle;"><span class="eReAkD7x"><span class="uVbVarFF"><img alt="" src="data:," height="18"></span><span class="uVbVarFF"><img src="data:," height="18"></span></span></span>';
+/** A fan medal before the name: its words (the medal's name, the level) are not the message. */
+const MEDAL =
+  '<div class="fans-medal-item-ctnr fans-medal-item-target dp-i-block p-relative v-middle" title="粉丝勋章"><div class="fans-medal-item"><div class="fans-medal-label"><div class="fans-medal-content">牌子</div></div><div class="fans-medal-level"><div class="fans-medal-level-font">21</div></div></div></div>';
 
-/** An emoji as Bilibili draws it in a message body: a block holding the image, beside the text runs. */
-export function emoji(alt = '[赞]'): string {
-  return `<div class="webcast-chatroom___content-with-emoji-emoji "><img draggable="false" src="data:," alt="${esc(alt)}"></div>`;
+const attrs = (user: string, type: number, danmaku: string): string =>
+  `data-uname="${esc(user)}" data-type="${type}" data-show_reply="true" data-replymid="0" data-uid="0" data-ts="1797338913" data-danmaku="${esc(danmaku)}" data-id_str="kt${nextId++}"`;
+
+const left = (user: string): string =>
+  `<div class="danmaku-item-left">${MEDAL}<div class="common-nickname-wrapper  "><span class="user-name v-middle pointer open-menu">${esc(user)} : </span></div></div>`;
+
+/** An image as Bilibili draws one in a message body (seen in a sticker's body only). */
+export function emoji(alt = '赞'): string {
+  return `<img class="open-menu" src="data:," alt="${esc(alt)}">`;
 }
 
-/** A viewer's message: badges, then the name with its full-width colon, then the body. */
+/** A viewer's text message: medal and name on the left, the words on the right. */
 export function messageRow(text: string, user = '观众甲', extra = ''): string {
-  const body = text ? `<span class="webcast-chatroom___content-with-emoji-text">${esc(text)}</span>` : '';
-  return `<div data-index="${nextIndex++}"><div class="webcast-chatroom___item webcast-chatroom___item_new"><div class="Cl4EfhXg webcast-chatroom___item-wrapper"><div class="NkS2Invn">${BADGES}<span class="v8LY0gZF">${esc(user)}：</span><span class="cL385mHb">${body}${extra}</span></div></div></div></div>`;
+  return `<div class="chat-item danmaku-item" ${attrs(user, 0, text)}>${left(user)}<span class="danmaku-item-right v-middle pointer ts-dot-2 open-menu">${esc(text)}${extra}</span></div>`;
 }
 
-/**
- * A message that names another viewer: Bilibili wraps the body one level deeper, the mention
- * first (`.hts-live-text-user`), then the text run (live capture, 2026-12-14).
- */
-export function mentionRow(text: string, mentioned: string, user = '观众甲'): string {
-  return `<div data-index="${nextIndex++}"><div class="webcast-chatroom___item webcast-chatroom___item_new"><div class="Cl4EfhXg webcast-chatroom___item-wrapper"><div class="NkS2Invn">${BADGES}<span class="v8LY0gZF">${esc(user)}：</span><span class="cL385mHb"><span class="_whhxXln"><span class="hts-live-text-user">@${esc(mentioned)}</span><span class="webcast-chatroom___content-with-emoji-text"> ${esc(text)}</span></span></span></div></div></div></div>`;
+/** A sticker sent alone: its body is the image and the sticker's name. */
+export function stickerRow(name = '赞', user = 'n***'): string {
+  return `<div class="chat-item danmaku-item chat-emoticon bulge-emoticon" ${attrs(user, 1, name)}>${left(user)}<span class="danmaku-item-right v-middle ts-dot-2 pointer emoticon bulge">${emoji(name)}<span class="open-menu">${esc(name)}</span></span></div>`;
 }
 
-/** The like and arrival notices, shown one at a time under the list. */
-export function bottomRow(kind: 'like' | 'enter', user = '@*****'): string {
-  const said = kind === 'like' ? '为主播点赞了' : '来了';
-  return `<div class="webcast-chatroom___item webcast-chatroom___item_new webcast-chatroom___bottom_message fade fade-enter-done" data-id="7719193530019876402"><div class="NkS2Invn">${BADGES}<span class="v8LY0gZF">${esc(user)}：</span><span class="cL385mHb">${said}</span></div></div>`;
+/** A gift line: Bilibili's own words around a viewer's name. */
+export function giftRow(user = 'n***'): string {
+  return `<div class="chat-item gift-item" data-uname="${esc(user)}" data-uid="0" data-timestamp="1797340227"><div class="common-nickname-wrapper  "><span class="username">${esc(user)}</span></div><span class="action v-bottom">投喂</span><span class="gift-name v-bottom">牛哇牛哇</span><span class="gift-num v-bottom"> </span><span class="gift-total-count v-bottom">共2个</span></div>`;
 }
 
-/** A system line of the room (rules, announcements), wrapped like a viewer's row. */
+/** The room rules Bilibili prints at the top of every chat. */
 export function roomMessage(text: string): string {
-  return `<div data-index="${nextIndex++}"><div class="webcast-chatroom___item webcast-chatroom___item_new"><div class="Cl4EfhXg webcast-chatroom___item-wrapper"><div class="webcast-chatroom__room-message">${esc(text)}</div></div></div></div>`;
+  return `<div class="chat-item  convention-msg convention-font-trial border-box">${esc(text)}</div>`;
 }
 
-/** The chat column around the rows, as an anonymous viewer gets it: no composer. */
-export function bilibiliChat(rows: string, opts: { composer?: boolean; bottom?: string } = {}): string {
-  const composer = opts.composer
-    ? '<div class="webcast-chatroom___input-container"><textarea class="webcast-chatroom___textarea"></textarea><button class="webcast-chatroom___send-btn">发送</button></div>'
-    : '<div class="Iz6UoXRy">需先登录，才能开始聊天</div>';
-  return `<div class="webcast-chatroom U2qEGdDQ"><div class="pZzS8QUV"><div class="Y3jYZAlL HAgZv_dK"><div class="S3vewJ9R Ij9il8sm webcast-chatroom___list"><div class="gOr3NRD4" style="height: 1168px; width: 100%; position: relative;"><div style="position: absolute; top: 0px; left: 0px; width: 100%; transform: translateY(330px);">${rows}</div></div><div class="webcast-chatroom___bottom-message">${opts.bottom ?? ''}</div></div></div></div>${composer}</div>`;
+/** The side column around the rows. Without a composer it is what a signed-out viewer gets. */
+export function bilibiliChat(rows: string, opts: { composer?: boolean } = {}): string {
+  const box = opts.composer
+    ? '<textarea class="chat-input border-box" placeholder="发个弹幕呗~"></textarea>'
+    : '<div class="visitor-hint">游客状态无法输入弹幕，请先<span class="bili-link pointer">登录</span></div>';
+  return `<div id="aside-area-vm" class="aside-area p-absolute border-box z-aside-area"><div class="chat-history-panel"><div id="chat-history-list" class="chat-history-list h-100 p-relative border-box"><div id="chat-items" class="chat-items">${rows}</div></div></div><div id="control-panel-ctnr-box" class="control-panel-ctnr border-box p-relative"><div class="chat-main-row"><div class="chat-input-ctnr p-relative">${box}</div></div></div></div>`;
 }

@@ -6,7 +6,7 @@ vi.mock('~/shared/messages', () => ({ send: sendMock }));
 import { ChatObserver } from './observer';
 import { TranslationPipeline } from './pipeline';
 import { defaultSettings, type Settings } from '~/shared/settings';
-import { bottomRow, bilibiliChat, emoji, messageRow, roomMessage } from './bilibiliFixtures';
+import { bilibiliChat, emoji, giftRow, messageRow, roomMessage, stickerRow } from './bilibiliFixtures';
 
 /**
  * The chat as the content script runs it on Bilibili: the real observer hands rows to the real
@@ -33,7 +33,7 @@ function run(over: Partial<Settings> = {}): void {
   observer.start();
 }
 
-const rowsHolder = (): Element => document.querySelector('[data-index]')!.parentElement!;
+const rowsHolder = (): Element => document.querySelector('#chat-items')!;
 
 beforeEach(() => {
   sendMock.mockReset();
@@ -51,21 +51,21 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-// Review Focus 1: Bilibili was not seen reusing a row (recon2), but a virtual list may.
+// Bilibili appends rows and was not seen rewriting one (recon 2026-12-15); a row that does is still handled.
 describe('a translated row whose text is replaced where it stands', () => {
   it('carries exactly one translation, the one of its new text', async () => {
     document.body.innerHTML = bilibiliChat(messageRow('今天的直播真的很好看', '观众甲'));
     run();
     await flush();
     expect(translations()).toEqual(['EN:今天的直播真的很好看']);
-    document.querySelector('.webcast-chatroom___content-with-emoji-text')!.textContent = '主播唱歌的声音太好听了';
+    document.querySelector('.danmaku-item-right')!.textContent = '主播唱歌的声音太好听了';
     await flush();
     expect(translations()).toEqual(['EN:主播唱歌的声音太好听了']);
   });
 
   const A = '今天的直播真的很好看';
   const B = '主播唱歌的声音太好听了';
-  const body = (): Element => document.querySelector('.webcast-chatroom___content-with-emoji-text')!;
+  const body = (): Element => document.querySelector('.danmaku-item-right')!;
   const start = async (): Promise<void> => {
     document.body.innerHTML = bilibiliChat(messageRow(A, '观众甲'));
     run();
@@ -73,16 +73,16 @@ describe('a translated row whose text is replaced where it stands', () => {
     expect(translations()).toEqual([`EN:${A}`]);
   };
 
-  it.each(['666', '关注了'])('loses the old translation when the new text is left alone: %s', async (next) => {
+  it.each(['666', '哈哈哈哈哈哈'])('loses the old translation when the new text is left alone: %s', async (next) => {
     await start();
     body().textContent = next;
     await flush();
     expect(translations()).toEqual([]);
   });
 
-  it('loses the old translation when only an emoji is left', async () => {
+  it('loses the old translation when only an image is left', async () => {
     await start();
-    body().parentElement!.innerHTML = emoji();
+    body().innerHTML = emoji();
     await flush();
     expect(translations()).toEqual([]);
   });
@@ -91,20 +91,20 @@ describe('a translated row whose text is replaced where it stands', () => {
     await start();
     body().textContent = '666';
     await flush();
-    const block = document.querySelector('.webcast-chatroom___item-wrapper > div')!;
+    const block = document.querySelector('.danmaku-item')!;
     expect(block.hasAttribute('title')).toBe(true);
-    body().textContent = '关注了';
+    body().innerHTML = emoji();
     await flush();
     expect(block.hasAttribute('title')).toBe(false);
   });
 
-  it('shows again when the blocked line it held gives way to a notice', async () => {
+  it('shows again when the blocked line it held gives way to a line left alone', async () => {
     document.body.innerHTML = bilibiliChat(messageRow(A, '观众甲'));
     run({ blockedKeywords: ['直播'] });
     await flush();
-    const row = document.querySelector<HTMLElement>('.webcast-chatroom___item')!;
+    const row = document.querySelector<HTMLElement>('.danmaku-item')!;
     expect(row.style.display).toBe('none');
-    body().textContent = '关注了';
+    body().textContent = '666';
     await flush();
     expect(row.style.display).toBe('');
   });
@@ -128,50 +128,36 @@ describe('a translated row whose text is replaced where it stands', () => {
 
   it('does not read the row again when the text of our own translation changes', async () => {
     await start();
-    const read = vi.spyOn(document.querySelector('.webcast-chatroom___item')!, 'querySelectorAll');
+    const read = vi.spyOn(document.querySelector('.danmaku-item')!, 'querySelectorAll');
     document.querySelector('.kt-translation [dir]')!.firstChild!.nodeValue = 'x';
     await flush();
     expect(read).not.toHaveBeenCalled();
   });
 });
 
-// Review Focus 2.
+// Recon 2026-12-15: gifts, stickers sent alone and the room rules share the list with the messages.
 describe('lines that are not a viewer speaking', () => {
-  it('never reach the translator: like and arrival notices, room announcements', async () => {
+  it('never reach the translator: gifts, stickers, the room rules', async () => {
     document.body.innerHTML = bilibiliChat(messageRow('大家晚上好呀朋友们', '观众甲'));
     run();
     await flush();
     const before = translateCalls().length;
-    const bottom = document.querySelector('.webcast-chatroom___bottom-message')!;
     for (let i = 0; i < 25; i++) {
-      bottom.insertAdjacentHTML('beforeend', bottomRow(i % 2 ? 'like' : 'enter'));
-      rowsHolder().insertAdjacentHTML('beforeend', roomMessage('欢迎来到直播间！请遵守社区规范'));
+      rowsHolder().insertAdjacentHTML('beforeend', giftRow() + stickerRow('比心') + roomMessage('系统提示：请遵守直播规范'));
     }
     await flush();
     expect(translateCalls().length - before).toBe(0);
   });
 
-  // recon2: the follow notice is drawn exactly like a message, only its words tell it apart.
-  // The gift wording was never seen without an account: these rows are made up.
-  it.each(['关注了', '为主播点赞了', '送出了 1 个小心心', '送出小心心 x10', '送出了玫瑰×3'])('nor does a notice drawn as a message: %s', async (notice) => {
-    document.body.innerHTML = bilibiliChat(messageRow(notice, '星*****'));
+  it.each(['我刚刚关注了主播', '投喂的礼物还能退回来吗'])('a viewer who writes about following or giving is translated: %s', async (text) => {
+    document.body.innerHTML = bilibiliChat(messageRow(text, '观众甲'));
     run();
     await flush();
-    expect(translateCalls()).toHaveLength(0);
+    expect(translations()).toEqual([`EN:${text}`]);
   });
-
-  it.each(['我刚刚关注了主播', '送出去的礼物还能退回来吗', '送出的福袋什么时候开奖'])(
-    'a viewer who writes about following or giving is still translated: %s',
-    async (text) => {
-      document.body.innerHTML = bilibiliChat(messageRow(text, '观众甲'));
-      run();
-      await flush();
-      expect(translations()).toEqual([`EN:${text}`]);
-    },
-  );
 });
 
-// Bilibili masks most of a name (星*****): two viewers can show the very same mask.
+// Bilibili masks a name down to its first letter (n***): two viewers can show the very same mask.
 describe('the same line from five masked viewers', () => {
   it('is asked once and shown under all five', async () => {
     document.body.innerHTML = bilibiliChat(messageRow('大家晚上好呀朋友们', '观众甲'));
@@ -179,7 +165,7 @@ describe('the same line from five masked viewers', () => {
     await flush();
     const before = translateCalls().length;
     for (let i = 0; i < 5; i++) {
-      rowsHolder().insertAdjacentHTML('beforeend', messageRow('这个游戏我也玩过的', '用*****'));
+      rowsHolder().insertAdjacentHTML('beforeend', messageRow('这个游戏我也玩过的', 'n***'));
       await flush();
     }
     expect(translateCalls().length - before).toBe(1);

@@ -41,7 +41,7 @@ function loadFakeChat(): FakeChat {
   return api;
 }
 
-const ROWS = '.webcast-chatroom___item';
+const ROWS = '.danmaku-item';
 
 beforeEach(() => {
   // One real-shaped row, because findChatContainer only accepts a container that
@@ -67,9 +67,8 @@ describe('the synthetic Cantonese chat', () => {
 
     expect(extractMessageText(row)).toBe('佢哋去咗邊度呀');
     expect(extractUsername(row)).toBeTruthy();
-    // Not the row itself: the translation has to land inside the message container.
-    expect(pickInjectionTarget(row)).not.toBe(row);
-    expect(pickInjectionTarget(row).parentElement?.className).toContain('webcast-chatroom___item-wrapper');
+    // Bilibili draws medal, name and words inline in the row: the translation goes at its end.
+    expect(pickInjectionTarget(row)).toBe(row);
   });
 
   it('appends a new node per line', () => {

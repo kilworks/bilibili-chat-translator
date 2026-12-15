@@ -732,7 +732,7 @@ describe('injector artifacts', () => {
       }
       expect(rule).not.toContain('~ .kt-translation');
       // The original is Bilibili's text runs; the emoji images beside them stay.
-      expect(rule).toContain('.webcast-chatroom___content-with-emoji-text');
+      expect(rule).toContain('.danmaku-item-right');
       expect(rule).not.toContain('data-a-target');
     });
 
@@ -843,7 +843,7 @@ describe('the rules that reach the message text', () => {
     const rules = injectCss.split('\n').filter((l) => l.includes('div:has(') || l.includes('[data-kt-tr]:has('));
     expect(rules.length, 'no rule reaches the message text').toBeGreaterThan(0);
     for (const rule of rules) {
-      expect(rule, `this rule misses Bilibili: ${rule.trim()}`).toContain('.webcast-chatroom___content-with-emoji-text');
+      expect(rule, `this rule misses Bilibili: ${rule.trim()}`).toContain('.danmaku-item-right');
       expect(rule).not.toMatch(/data-a-target|text-token|seventv/);
     }
   });
@@ -1134,7 +1134,7 @@ describe('floating bar, language filter', () => {
   it('leaves a paused bar saying it is off', () => {
     showLangBlocked(5);
     document.body.innerHTML = bilibiliChat('');
-    const panel = document.querySelector('.webcast-chatroom')!;
+    const panel = document.querySelector('#aside-area-vm')!;
     mountFloatingBar(panel, { ...defaultSettings(), enabled: false }, {
       onToggle: () => {}, onTargetLang: () => {}, onOpenOptions: () => {}, onEnableLocal: () => {},
     });

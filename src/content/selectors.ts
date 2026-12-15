@@ -3,11 +3,10 @@
  * ones the Kick code used, so observer, pipeline and injector did not have to change; what
  * they find is Bilibili's live chat, described in `platform/bilibili.ts`.
  *
- * Bilibili draws the chat in a virtual list (`[data-index]` rows under a translated block), so a
- * row node can be unmounted and drawn again: the observer re-delivers a row it meets anew.
+ * Bilibili appends rows to a plain list and drops the oldest past 300: a row node is never
+ * filled with another message.
  */
 import {
-  BODY_PART_SELECTOR,
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
@@ -17,6 +16,7 @@ import {
   REPLAY_ROW_SELECTOR,
   ROW_SELECTOR,
   TEXT_SELECTOR,
+  USERNAME_ATTRS,
 } from './platform';
 
 export const SELECTORS = {
@@ -149,18 +149,14 @@ export function extractMessageText(row: Element): string {
 }
 
 /**
- * The author of a row: the run ending in a colon just before the message body, colon taken
- * off. Climbs from the first body part, because a message that names a viewer nests its body
- * one level deeper with the `@name` first. Bilibili masks names for anonymous viewers
- * (`Y*****`); a masked name is no name, so it reads as ''.
+ * The author of a row, from its own attribute: the name drawn on screen follows the fan medal,
+ * whose text would come with it. Bilibili masks names for anonymous viewers (`n***`, 56 of 56
+ * on 2026-12-15); a masked name is no name, so it reads as ''.
  */
 export function extractUsername(row: Element): string | undefined {
-  for (let el = row.querySelector(BODY_PART_SELECTOR); el && el !== row; el = el.parentElement) {
-    const raw = el.previousElementSibling?.textContent?.trim();
-    if (!raw || !/[：:]$/.test(raw)) continue;
-    const name = raw.replace(/[：:]$/, '').trim();
-    if (!name) return undefined;
-    return name.includes('*') ? '' : name.toLowerCase();
+  for (const attr of USERNAME_ATTRS) {
+    const name = row.getAttribute(attr)?.trim();
+    if (name) return name.includes('*') ? '' : name.toLowerCase();
   }
   return undefined;
 }
@@ -178,9 +174,8 @@ const rowSerial = new WeakMap<Element, number>();
 let nextSerial = 0;
 
 /**
- * An id for the row. Bilibili rows carry no message id, so the node itself is the identity: a
- * serial per node, plus a hash of author and text so a node the virtual list fills with
- * another message is seen again.
+ * An id for the row: a serial per node, plus a hash of author and text. Bilibili rows do carry
+ * their own id (`data-id_str`); the node serial needs no attribute and a node is never refilled.
  */
 export function buildSyntheticId(row: Element, username: string, text: string): string {
   const seed = `${username}::${text}`;

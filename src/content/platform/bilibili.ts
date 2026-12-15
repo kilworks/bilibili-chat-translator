@@ -1,88 +1,72 @@
 /**
  * Bilibili web live (`live.bilibili.com/<room id>`): every selector the content script reads.
  *
- * Seen signed out on real rooms on 2026-12-14.
- * Bilibili ships hashed class names (`NkS2Invn`, `v8LY0gZF`...) that change with each build:
- * nothing here may name one. Only the `webcast-chatroom*` classes and the structure are read.
+ * Seen signed out on real rooms on 2026-12-15 (one quiet room, the two most watched, 10 min on one).
+ * The chat is a plain list, not a virtual one: rows are appended at the end and the oldest go once
+ * it holds 300. Every viewer message carries its own data (`data-danmaku`, `data-uname`,
+ * `data-id_str`), and the classes are readable words, not hashes.
  */
 
 export const PLATFORM_NAME = 'Bilibili';
 
-/** The chat list: a virtual list, rows absolutely placed inside it, each under a `[data-index]`. */
-export const LIST_SELECTORS = ['.webcast-chatroom___list'] as const;
+/**
+ * The chat list: the element that scrolls (`overflow-y: scroll`), around `#chat-items` which holds
+ * the rows. The scroll follower needs the one that scrolls. A big event room draws the same page
+ * inside an iframe (`/blanc/<id>`).
+ */
+export const LIST_SELECTORS = ['#chat-history-list'] as const;
 
 /**
- * A viewer's message. The like and arrival notices carry the same item class plus
- * `___bottom_message` and are left out: they are Bilibili's own words, not a viewer's.
+ * A viewer's text message. A sticker sent alone (`chat-emoticon`, `data-type="1"`) has no words to
+ * translate, only the sticker's name; gifts (`gift-item`) and the room rules (`convention-msg`)
+ * are Bilibili's own lines and carry other classes.
  */
-export const ROW_SELECTOR = '.webcast-chatroom___item:not(.webcast-chatroom___bottom_message)';
+export const ROW_SELECTOR = '.chat-item.danmaku-item:not(.chat-emoticon)';
 
 /** Bilibili live has no replay chat. */
 export const REPLAY_ROW_SELECTOR = ':not(*)';
 
-/** The text runs of a message body; emoji are images beside them and stay out. */
-export const TEXT_SELECTOR = '.webcast-chatroom___content-with-emoji-text, [data-a-target="chat-message-text"]';
-
 /**
- * Notices Bilibili draws exactly like a viewer's message (recon2: a follow), so only the whole
- * text tells them apart. 来了 ("arrived") is left out: viewers type it themselves. A gift
- * (送出, never seen) must carry a count: viewers also start a sentence with that word.
+ * The message body, after the medal and the name. The Twitch marker is for the tests shared with
+ * the sister extensions, which build their rows with it; Bilibili never draws it.
  */
-export const NOTICE_TEXT = /^(?:关注了|为主播点赞了|送出了?(?:\s*\d+\s*个.{0,12}|.{1,12}?\s*[xX×]\s*\d+))$/;
+export const TEXT_SELECTOR = '.danmaku-item-right, [data-a-target="chat-message-text"]';
 
-/** No deletion mark was seen in the recon of 2026-12-14. */
+/** Bilibili's notices have their own classes (above): no text needs telling apart. */
+export const NOTICE_TEXT = /(?!)/;
+
+/** No deletion mark was seen. */
 export const DELETED_SELECTOR = ':not(*)';
 
-/** No attribute carries the author: the name is read from the structure (selectors.ts). */
-export const USERNAME_ATTRS = [] as const;
-export const USERNAME_SELECTORS = [] as const;
+/** The author, also drawn in `.user-name` with the fan medal before it. Masked (`n***`) when signed out. */
+export const USERNAME_ATTRS = ['data-uname'] as const;
 
-/** Both text and emoji runs: the block that holds them follows the name. */
-export const BODY_PART_SELECTOR = `${TEXT_SELECTOR}, .webcast-chatroom___content-with-emoji-emoji`;
+/** The row lays the name and the body out inline: the translation goes at its end. */
+export const INJECTION_TARGETS = [] as const;
 
-/**
- * The block inside the wrapper, which lays the name and the body out as inline runs: a
- * translation put after that block could not share their line. Its own class is hashed.
- */
-export const INJECTION_TARGETS = ['.webcast-chatroom___item-wrapper > div', '.webcast-chatroom___item-wrapper'] as const;
-
-/** The chat column: header tabs, the list, and the message box or the sign-in notice. */
-export const CHAT_PANEL_SELECTOR = '.webcast-chatroom';
-
-/** The editable block itself, `plaintext-only` included; never the emoji search, an `input`. */
-const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
+/** The side column: the list above, the message box or the sign-in notice below. */
+export const CHAT_PANEL_SELECTOR = '#aside-area-vm';
 
 /**
- * The message box of a signed-in viewer. Never seen: writing needs a Bilibili account
- * Community userscripts disagree on its shape (a textarea, Bilibili's own
- * `zone-container` editor, Slate) and on its place, so each shape is looked for in each
- * place, the narrowest first.
+ * The message box of a signed-in viewer, a textarea in `.chat-input-ctnr`. Never seen: signed out,
+ * that place holds "游客状态无法输入弹幕，请先登录" (guests cannot type, sign in first) instead.
  */
 export const COMPOSE_SELECTORS = [
-  'textarea.webcast-chatroom___textarea',
-  `.webcast-chatroom___textarea${EDITABLE}`,
-  ...[
-    '.webcast-chatroom___textarea',
-    '.webcast-chatroom___input-container',
-    '#chatInput',
-    '.webcast-chatroom',
-    '[data-e2e="live-chatting"]',
-  ].flatMap((place) => [`${place} textarea`, `${place} ${EDITABLE}`]),
+  '#control-panel-ctnr-box textarea.chat-input',
+  '#control-panel-ctnr-box .chat-input-ctnr textarea',
+  '#control-panel-ctnr-box textarea',
+  '.chat-input-ctnr [contenteditable]:not([contenteditable="false"])',
 ];
 
-/** The row of the message box, where the language chip sits. Drawn for a signed-in viewer only. */
-export const ACTION_BAR_SELECTOR = '.webcast-chatroom___input-container';
-
-
-/** Site sections that sit where a room id would. */
-const NOT_A_ROOM = new Set(['search', 'category']);
+/** The row of the message box, where the language chip sits. Present signed out too, with the notice. */
+export const ACTION_BAR_SELECTOR = '#control-panel-ctnr-box .chat-input-ctnr';
 
 /**
- * The room of a live page, `/100000000001`: a single path segment. Only numeric rooms were
- * seen (recon 2026-12-14), a room named by a word is not ruled out, so a word is read too.
+ * The room of a live page: `/5050`, or `/blanc/7734200` inside a big event page. Rooms are numbers
+ * (every link of the home page and the room list API, 2026-12-15); a word is a site section.
  */
 export function channelFromPath(pathname: string): string | undefined {
   const parts = pathname.split('/').filter(Boolean);
-  const room = parts.length === 1 ? parts[0] : undefined;
-  return room && /^\w+$/.test(room) && !NOT_A_ROOM.has(room) ? room : undefined;
+  const room = parts.length === 1 ? parts[0] : parts.length === 2 && parts[0] === 'blanc' ? parts[1] : undefined;
+  return room && /^\d+$/.test(room) ? room : undefined;
 }

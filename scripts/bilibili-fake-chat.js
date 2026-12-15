@@ -79,9 +79,10 @@
   const HANDLES = ['hk_test_01', 'hk_test_02', 'hk_test_03', 'canto_probe', 'yue_fixture'];
   const COLOURS = ['#53fc18', '#ff9d00', '#00d4ff', '#ff5ec7', '#ffd400'];
 
-  // The list the extension binds to (src/content/platform/bilibili.ts).
-  const SELECTORS = ['.webcast-chatroom___list'];
-  const ROW = '.webcast-chatroom___item:not(.webcast-chatroom___bottom_message)';
+  // The list the extension binds to (src/content/platform/bilibili.ts) and the element holding its rows.
+  const SELECTORS = ['#chat-history-list'];
+  const ROW = '.chat-item.danmaku-item:not(.chat-emoticon)';
+  const ROWS = '#chat-items';
 
   /** The same list the extension binds to: the first candidate holding a row. */
   function findContainer() {
@@ -103,34 +104,31 @@
   }
 
   /**
-   * A row shaped the way the extension reads one: a `[data-index]` wrapper holding
-   * `.webcast-chatroom___item > .webcast-chatroom___item-wrapper`, the name in the span just
-   * before the body, the text in `.webcast-chatroom___content-with-emoji-text`. Getting it wrong
-   * produces a row that looks right and is silently skipped, which is the failure mode this
-   * comment exists to prevent.
+   * A row shaped the way the extension reads one: `.chat-item.danmaku-item` carrying the name in
+   * `data-uname`, the name again in `.danmaku-item-left .user-name`, the text in
+   * `.danmaku-item-right`. Getting it wrong produces a row that looks right and is silently
+   * skipped, which is the failure mode this comment exists to prevent.
    */
   function buildRow(text) {
     const handle = HANDLES[sent % HANDLES.length];
     const colour = COLOURS[sent % COLOURS.length];
     sent += 1;
-    const wrapper = el('div');
-    wrapper.setAttribute('data-index', String(100000 + sent));
-    const item = el('div', 'webcast-chatroom___item');
-    const box = el('div', 'webcast-chatroom___item-wrapper');
-    const line = el('div');
-    const name = el('span', '', `${handle}：`);
+    const row = el('div', 'chat-item danmaku-item');
+    row.setAttribute('data-uname', handle);
+    row.setAttribute('data-type', '0');
+    row.setAttribute('data-danmaku', text);
+    row.setAttribute('data-id_str', `kt-fake-${sent}`);
+    const left = el('div', 'danmaku-item-left');
+    const nick = el('div', 'common-nickname-wrapper');
+    const name = el('span', 'user-name v-middle pointer open-menu', `${handle} : `);
     name.style.color = colour;
-    const body = el('span');
-    body.append(el('span', 'webcast-chatroom___content-with-emoji-text', text));
-    line.append(name, body);
-    box.append(line);
-    item.append(box);
-    wrapper.append(item);
-    wrapper.setAttribute(MARK, '1');
-    item.style.padding = '4px 8px';
+    nick.append(name);
+    left.append(nick);
+    row.append(left, el('span', 'danmaku-item-right v-middle pointer ts-dot-2 open-menu', text));
+    row.setAttribute(MARK, '1');
     // A left edge so a fake line is never mistaken for a real one on a busy chat.
-    item.style.borderLeft = '3px solid #8b5cf6';
-    return wrapper;
+    row.style.borderLeft = '3px solid #8b5cf6';
+    return row;
   }
 
   function send(text) {
@@ -140,8 +138,8 @@
       return false;
     }
     const row = buildRow(text);
-    // Beside the rows Bilibili placed, inside its virtual list.
-    (container.querySelector('[data-index]')?.parentElement ?? container).append(row);
+    // Beside the rows Bilibili placed.
+    (container.querySelector(ROWS) ?? container).append(row);
     row.scrollIntoView({ block: 'nearest' });
     return true;
   }
