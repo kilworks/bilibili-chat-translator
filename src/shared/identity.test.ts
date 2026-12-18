@@ -17,7 +17,7 @@ describe('Bilibili identity', () => {
     expect(EXT_NAME).toBe('Bilibili Chat Translator');
     expect(GITHUB_REPO).toBe('kilworks/bilibili-chat-translator');
     expect(FIREFOX_ADDON_ID).toBe('bilibili-translator@pkkls.dev');
-    expect(CHROME_STORE_ID).toBeNull();
+    expect(CHROME_STORE_ID).toBe('eafomclgcpopmplgmhkhfbdljffolmnf');
   });
 
   it('points at no sister listing', () => {

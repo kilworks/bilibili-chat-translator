@@ -7,7 +7,7 @@ description: Ship Bilibili Chat Translator to the Chrome Web Store and addons.mo
 
 | What | Value |
 |---|---|
-| Chrome Web Store item | none yet: the first upload creates it (see the journal below for how Douyin's was made) |
+| Chrome Web Store item | `eafomclgcpopmplgmhkhfbdljffolmnf`, created on 2026-12-18 from a throwaway 0.0.1 draft (`create`) |
 | AMO slug | `bilibili-chat-translator`, to confirm when the add-on is created |
 | Repository | `kilworks/bilibili-chat-translator` (private until publication; never a viewer's name in any commit, so the same history can go public) |
 | Release workflow | `.github/workflows/release.yml`, on a `v*` tag |
