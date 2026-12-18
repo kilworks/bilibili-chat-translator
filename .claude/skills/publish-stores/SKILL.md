@@ -8,8 +8,8 @@ description: Ship Bilibili Chat Translator to the Chrome Web Store and addons.mo
 | What | Value |
 |---|---|
 | Chrome Web Store item | `eafomclgcpopmplgmhkhfbdljffolmnf`, created on 2026-12-18 from a throwaway 0.0.1 draft (`create`) |
-| AMO slug | `bilibili-chat-translator`, to confirm when the add-on is created |
-| Repository | `kilworks/bilibili-chat-translator` (private until publication; never a viewer's name in any commit, so the same history can go public) |
+| AMO slug | `bilibili-chat-translator` (add-on 3173452) |
+| Repository | `kilworks/bilibili-chat-translator` (public since 2026-12-18; never a viewer's name in any commit) |
 | Release workflow | `.github/workflows/release.yml`, on a `v*` tag |
 
 The procedure is the one of Douyin Chat Translator (`kilworks/douyin-chat-translator`, `.claude/skills/publish-stores/SKILL.md`), which this repository was ported from on 2026-12-15: same scripts, same rules (versioning, store texts, preflight, `stores:verify`). This file holds what differs and what the first publication taught.
@@ -74,3 +74,7 @@ A window covered by other windows is `hidden` for Chrome: it draws no frame and 
 - **Publisher limit.** `why` said "Vous avez publié le nombre maximal d'extensions autorisé (3)": Kick, Twitch and Douyin filled it (per-publisher limits since 2026-08-20, Chrome blog `cws-review-updates-2026`). The panel's "(Demander une augmentation de la limite)" button answered at once: "Demande acceptée, jusqu'à 5 extensions". `why` keeps the old text until the page is reloaded.
 - **Privacy link unreachable** while the repository is private: the policy is `raw.githubusercontent.com/.../PRIVACY.md`. The repository must be public before `why` is empty.
 - **Reviewer notes** said `writeToBilibiliComposer` takes the text "as its only argument"; it takes the text and the box's text when asked. Fixed in `store/amo/reviewer-notes.txt` and the Chrome scripting justification, then cut to fit AMO's 3000 characters.
+- **Results.** AMO: `create` validated with 0 errors and 10 warnings, add-on 3173452, 1.0.0 `nominated`, listing 3/3, 5 previews; it was sent while the repository was still private, so the reviewer notes build from the attached archive. Chrome: 1.0.0 uploaded over the 0.0.1 draft, then, once the repository was public, `why` empty, `publish` PENDING_REVIEW, `status` "En attente d'examen".
+- **Zips before the tag.** `gh workflow run release.yml --ref master` builds the same artefact without a tag or a GitHub release. v1.0.0 was then put on that commit (8303430): the release's three zips have the SHA-256 of the ones the stores got.
+- **`why` printing "(no panel text found)"** meant nothing was blocking: "Envoyer pour examen" was live.
+- **After approval**, still to do: the store links in the README, the repository homepage, then `npm run stores:verify`.
