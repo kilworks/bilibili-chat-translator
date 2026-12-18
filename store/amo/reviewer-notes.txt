@@ -17,8 +17,7 @@ The build is byte-reproducible: two consecutive build plus pack runs gave the sa
 
 {{CHECKSUMS}}
 
-To try it: open any live on https://live.bilibili.com, no account needed. Translations
-appear under the messages.
+To try it: open any live on https://live.bilibili.com (no account needed).
 
 No remote code: no eval, no new Function on fetched text, no remote script, no
 hosted module. The only network calls are the translation engines of the user's list,
@@ -36,10 +35,10 @@ script file, read from the manifest, on live.bilibili.com tabs already open, so 
 does not leave them with a disconnected script.
 Second, on the compose.write message: scripting.executeScript with world MAIN and
 func set to writeToBilibiliComposer (src/background/bilibiliWrite.ts), a packaged function,
-with the translated text as its only argument, in the frame that sent the message.
+with two strings as arguments (the translated text, and the box's text when asked, so
+nothing typed since is overwritten), in the frame that sent the message.
 It writes into Bilibili's message box, whose state the isolated world cannot reach.
-Nothing is evaluated from a string. The message box exists only for a signed-in
-Bilibili user.
+Nothing is evaluated from a string. Only a signed-in Bilibili user has the box.
 
 public/lid/st3all-lin.bin is data, not code: static quantized int8
 weights of a linear classifier for on-device language identification. The
