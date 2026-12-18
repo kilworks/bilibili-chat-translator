@@ -44,7 +44,7 @@ if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
 
 const TRADUIT = 'ZZTRADUCTIONZZ';
 const LISTE = '[data-kt-rows]';
-const TEXTE_RANGEE = '.webcast-chatroom___content-with-emoji-text';
+const TEXTE_RANGEE = '.danmaku-item-right';
 
 const rangee = (texte, i) => messageRow(texte, `观众${i}`);
 
@@ -90,7 +90,7 @@ await page.waitForSelector(SEL_TR, { timeout: 20000 }).catch(() => {});
 async function etat(texteAttendu) {
   return page.evaluate(
     ({ sel, texte, selTexte }) => {
-      const rangees = [...document.querySelectorAll('.webcast-chatroom___item')];
+      const rangees = [...document.querySelectorAll('.danmaku-item')];
       const cible = rangees.find((r) => (r.querySelector(selTexte)?.textContent ?? '') === texte);
       return {
         traduite: !!cible?.querySelector(sel),
@@ -112,7 +112,7 @@ async function naviguer({ vers, texte, index, remplacerConteneur }) {
         // Le chat est retire et un neuf est construit, comme le fait la navigation du site.
         const tmp = document.createElement('div');
         tmp.innerHTML = chat;
-        document.querySelector('.webcast-chatroom').replaceWith(tmp.firstElementChild);
+        document.querySelector('#aside-area-vm').replaceWith(tmp.firstElementChild);
       } else {
         // Le composant est reutilise : le conteneur reste, son contenu change.
         document.querySelector(liste).innerHTML = html;
@@ -183,7 +183,7 @@ const B = await naviguer({ vers: '/1004', texte: '我又回来看直播了', ind
 // traduit jusqu'a un rechargement (0 sur 13 lignes mesure sur un vrai chat).
 await page.evaluate(({ chat }) => {
   history.pushState({}, '', '/1005');
-  const ancien = document.querySelector('.webcast-chatroom');
+  const ancien = document.querySelector('#aside-area-vm');
   const tmp = document.createElement('div');
   tmp.innerHTML = chat;
   const neuf = tmp.firstElementChild;
@@ -192,13 +192,13 @@ await page.evaluate(({ chat }) => {
 }, { chat: bilibiliChat('') });
 await page.waitForTimeout(1500);
 await page.evaluate(({ html, liste }) => {
-  const vivant = [...document.querySelectorAll('.webcast-chatroom')].find((s) => s.style.display !== 'none');
+  const vivant = [...document.querySelectorAll('#aside-area-vm')].find((s) => s.style.display !== 'none');
   vivant.querySelector(liste).insertAdjacentHTML('beforeend', html);
 }, { html: rangee('这个主播太有意思了', 7), liste: LISTE });
 await page.waitForTimeout(9000);
 const E = await page.evaluate(({ sel, selTexte }) => {
-  const vivant = [...document.querySelectorAll('.webcast-chatroom')].find((s) => s.style.display !== 'none');
-  const cible = [...vivant.querySelectorAll('.webcast-chatroom___item')].find((r) => (r.querySelector(selTexte)?.textContent ?? '') === '这个主播太有意思了');
+  const vivant = [...document.querySelectorAll('#aside-area-vm')].find((s) => s.style.display !== 'none');
+  const cible = [...vivant.querySelectorAll('.danmaku-item')].find((r) => (r.querySelector(selTexte)?.textContent ?? '') === '这个主播太有意思了');
   return { traduite: !!cible?.querySelector(sel), barre: !!vivant.querySelector('#kt-floating-bar'), url: location.pathname };
 }, { sel: SEL_TR, selTexte: TEXTE_RANGEE });
 
