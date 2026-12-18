@@ -1,10 +1,9 @@
-Source: https://github.com/kilworks/bilibili-chat-translator, MIT, tag v{{VERSION}}, unpatched.
+Source: the attached archive, MIT, version {{VERSION}}, unpatched.
 
 Build:
 
-  git clone https://github.com/kilworks/bilibili-chat-translator
-  cd bilibili-chat-translator
-  git checkout v{{VERSION}}
+  unzip the attached source archive
+  cd bilibili-chat-translator-{{VERSION}}
   npm ci
   npm run build:firefox
   npm run pack:firefox
@@ -47,6 +46,6 @@ parses it numerically (src/shared/lid/model.ts, src/background/lid.ts).
 
 Minified with the esbuild and Vite defaults, no obfuscation.
 
-The attached source archive is `git archive v{{VERSION}}`.
+The attached source archive is `git archive` of the commit that was built.
 
 Validator warnings: innerHTML gets fixed SVG strings declared in the same file (src/content/langMenu.ts:95, src/content/injector.ts:791 and :909), or is Preact's dangerouslySetInnerHTML path, unused here. new Function is zod's eval probe in a try: the default MV3 CSP makes it throw. Older Firefox ignores gecko.data_collection_permissions.
