@@ -132,8 +132,8 @@ export const CHROME_STORE_URL = CHROME_STORE_ID
   ? `https://chromewebstore.google.com/detail/${CHROME_STORE_ID}`
   : `https://github.com/${GITHUB_REPO}/releases/latest`;
 
-/** Permanent invite to the Discord server shared with Kick Chat Translator, lands in #welcome. */
-export const DISCORD_URL = 'https://discord.gg/qJYzrYHUdy';
+/** Permanent invite of this extension to the shared Discord server, lands in #welcome. */
+export const DISCORD_URL = 'https://discord.gg/FNA6WBRDNS';
 
 /** The sister extension, the same translator for Twitch chat: named in the About tab. */
 export const TWITCH_EXTENSION_URLS = {
