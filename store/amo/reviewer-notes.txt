@@ -11,9 +11,9 @@ Build:
 
 Output: release/bilibili-chat-translator-{{VERSION}}-firefox.zip.
 
-Toolchain actually used for the submitted build: {{TOOLCHAIN}}.
+Toolchain of the submitted build: {{TOOLCHAIN}}.
 
-The build is byte-reproducible: two consecutive build plus pack runs gave the same SHA-256:
+Byte-reproducible: two build plus pack runs gave the same SHA-256:
 
 {{CHECKSUMS}}
 
