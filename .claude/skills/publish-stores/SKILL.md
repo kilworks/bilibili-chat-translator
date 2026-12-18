@@ -23,7 +23,7 @@ One publisher account owns the Kick, Twitch, Douyin and Bilibili items, so the K
 ```bash
 K=$HOME/.config/kick-chat-translator
 export CWS_SA_KEY=$K/cws-service-account.json AMO_API_KEY=$K/amo-api.json CWS_PROFILE=$K/cws-browser \
-  AMO_SLUG=bilibili-chat-translator CWS_ITEM_ID=<the Bilibili item, once it exists>
+  AMO_SLUG=bilibili-chat-translator CWS_ITEM_ID=eafomclgcpopmplgmhkhfbdljffolmnf
 export CWS_PUBLISHER_ID="$(node -p "require(process.env.HOME + '/.config/kick-chat-translator/cws.json').publisherId")"
 ```
 
@@ -71,7 +71,7 @@ A window covered by other windows is `hidden` for Chrome: it draws no frame and 
 ## Journal: Bilibili's first publication, 1.0.0, 2026-12-18
 
 - **Item created** from a throwaway 0.0.1 zip (`create`): `eafomclgcpopmplgmhkhfbdljffolmnf`, committed in `constants.ts` before the tag. The dashboard profile was already running on port 9222: `CWS_CDP_PORT=9222` reuses it, and two leftover Google sign-in tabs (their URL holds `/devconsole/` too) were closed first.
-- **Publisher limit.** `why` said "Vous avez publié le nombre maximal d'extensions autorisé (3)": Kick, Twitch and Douyin filled it (per-publisher limits since 2026-08-20, Chrome blog `cws-review-updates-2026`). The panel's "(Demander une augmentation de la limite)" button answered at once: "Demande acceptée, jusqu'à 5 extensions". `why` keeps the old text until the page is reloaded.
+- **Publisher limit.** `why` said "Vous avez publié le nombre maximal d'extensions autorisé (3)": Kick, Twitch and Douyin filled it (per-publisher limits since 2026-08-20, Chrome blog `cws-review-updates-2026`). The panel's "(Demander une augmentation de la limite)" button answered at once: "Demande acceptée, jusqu'à 5 extensions". Bilibili is the fourth. `why` keeps the old text until the page is reloaded.
 - **Privacy link unreachable** while the repository is private: the policy is `raw.githubusercontent.com/.../PRIVACY.md`. The repository must be public before `why` is empty.
 - **Reviewer notes** said `writeToBilibiliComposer` takes the text "as its only argument"; it takes the text and the box's text when asked. Fixed in `store/amo/reviewer-notes.txt` and the Chrome scripting justification, then cut to fit AMO's 3000 characters.
 - **Results.** AMO: `create` validated with 0 errors and 10 warnings, add-on 3173452, 1.0.0 `nominated`, listing 3/3, 5 previews; it was sent while the repository was still private, so the reviewer notes build from the attached archive. Chrome: 1.0.0 uploaded over the 0.0.1 draft, then, once the repository was public, `why` empty, `publish` PENDING_REVIEW, `status` "En attente d'examen".
