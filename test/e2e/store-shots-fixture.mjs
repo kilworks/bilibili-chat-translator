@@ -78,7 +78,7 @@ const ENVOI = TYPED.zh[0];
 const TRADUCTIONS = new Map([...CONVERSATION.map(([, t], i) => [t, LINES[LANG][i]]), [TYPED[LANG][0], ENVOI]]);
 
 const LISTE = '[data-kt-rows]';
-const COMPOSEUR = '.webcast-chatroom___textarea';
+const COMPOSEUR = 'textarea.chat-input';
 
 const rangee = ([pseudo, texte]) => messageRow(texte, pseudo);
 
@@ -110,15 +110,14 @@ const PAGE = bilibiliPage(CONVERSATION.map(rangee).join('\n'), {
   /* overflow: hidden : le panneau de langues se borne a la colonne
      qui rogne son ancre ; sans elle il retombait sur la boite du bouton, 80px de
      haut, et la liste debordait sur le chat de toutes les captures 02. */
-  .webcast-chatroom { width: 360px; border-left: 1px solid #2a2c38; background: #1c1e2a; overflow: hidden; }
-  .NkS2Invn > span:first-child { display: none; }
+  #aside-area-vm { width: 360px; border-left: 1px solid #2a2c38; background: #1c1e2a; overflow: hidden; }
+  .fans-medal-item-ctnr { display: none; }
   /* Le chat se lit par le bas, comme un vrai salon : la liste est ancree en bas
      de sa colonne et ce qui deborde par le haut est rogne. */
-  .webcast-chatroom___list { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
-  .webcast-chatroom___item { padding: 3px 10px; }
-  .webcast-chatroom___input-container { border-top: 1px solid #2a2c38; padding: 10px; }
-  .webcast-chatroom___textarea { display: block; border-radius: 4px; padding: 8px; outline: none; resize: none; font: inherit; }
-  .webcast-chatroom___send-btn { display: none; }`,
+  #chat-history-list { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+  .danmaku-item { padding: 3px 10px; }
+  .chat-input-ctnr { border-top: 1px solid #2a2c38; padding: 10px; }
+  textarea.chat-input { display: block; border-radius: 4px; padding: 8px; outline: none; resize: none; font: inherit; }`,
   after: '<div id="video"><div id="live"><b></b>LIVE</div><div id="player"><i></i></div></div>',
 });
 
@@ -185,7 +184,7 @@ await page.waitForTimeout(9000);
 
 // Le chat se lit par le bas, comme un vrai salon.
 await page.evaluate(() => {
-  const l = document.querySelector('.webcast-chatroom___list');
+  const l = document.querySelector('#chat-history-list');
   if (l) l.scrollTop = l.scrollHeight;
 });
 await page.waitForTimeout(600);
@@ -271,11 +270,11 @@ async function prendreReadme(nom, selecteurs, sujet) {
 const alignement = await page.evaluate(({ liste }) => {
   const l = document.querySelector(liste);
   // Le cadre qui rogne est la colonne de la liste, pas la liste elle-meme.
-  const cadre = document.querySelector('.webcast-chatroom___list');
+  const cadre = document.querySelector('#chat-history-list');
   if (!l || !cadre) return { absent: true };
   const depassante = () => {
     const haut = cadre.getBoundingClientRect().top;
-    return [...l.querySelectorAll('.webcast-chatroom___item')].find((r) => r.getBoundingClientRect().top < haut - 1);
+    return [...l.querySelectorAll('.danmaku-item')].find((r) => r.getBoundingClientRect().top < haut - 1);
   };
   let retirees = 0;
   let r;
@@ -285,7 +284,7 @@ const alignement = await page.evaluate(({ liste }) => {
     (r.closest('[data-index]') ?? r).remove();
     retirees += 1;
   }
-  return { retirees, reste: depassante() ? 1 : 0, rangees: l.querySelectorAll('.webcast-chatroom___item').length };
+  return { retirees, reste: depassante() ? 1 : 0, rangees: l.querySelectorAll('.danmaku-item').length };
 }, { liste: LISTE });
 await page.waitForTimeout(300);
 console.log(`alignement       ${alignement.retirees} rangee(s) retiree(s), ${alignement.rangees} restantes, ${alignement.reste} encore coupee(s)`);
@@ -303,7 +302,7 @@ await prendre(
 // la zone video vide qui occupe les trois quarts de l'image du store.
 await prendreReadme(
   'chat',
-  ['#kt-floating-bar', '.webcast-chatroom___list'],
+  ['#kt-floating-bar', '#chat-history-list'],
   () => document.querySelectorAll('.kt-translation, .kt-translation-inline, .kt-translation-replace').length >= 6,
 );
 
@@ -420,7 +419,7 @@ if (LANG === 'en' && process.argv.includes('--gif')) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(9000);
   const images = fs.mkdtempSync(path.join(os.tmpdir(), 'kct-gif-'));
-  const clip = await cadreDe(page, ['.webcast-chatroom']);
+  const clip = await cadreDe(page, ['#aside-area-vm']);
   let n = 0;
   const image = async (fois = 1) => {
     const b = await page.screenshot({ clip });

@@ -34,7 +34,7 @@ const MSGS = [
 // The chat as Bilibili lays it out: the video on the left, a 340px chat panel on the right.
 const PAGE = () => bilibiliPage(MSGS.map(([u, t]) => messageRow(t, u)).join(''), {
   style: `#video{position:fixed;inset:0 340px 0 0;background:#14181b}
-.webcast-chatroom{background:#101013}`,
+#aside-area-vm{background:#101013}`,
   after: '<div id="video"></div>',
 });
 

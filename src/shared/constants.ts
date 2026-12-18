@@ -118,9 +118,9 @@ export const GITHUB_REPO = 'kilworks/bilibili-chat-translator';
  * review for a single boolean.
  *
  * It held the Kick listing's id once, which would have sent the update notice to Kick's page.
- * Null until the Bilibili listing exists: the tree came from Douyin, whose id would send Douyin's page.
+ * Bilibili's own listing, created on 2026-12-18 from a throwaway 0.0.1 draft so the id ships in 1.0.0.
  */
-export const CHROME_STORE_ID = null as string | null;
+export const CHROME_STORE_ID = 'eafomclgcpopmplgmhkhfbdljffolmnf' as string | null;
 
 /** The Firefox build's id, fixed in manifest.config.ts: every AMO install carries it. */
 export const FIREFOX_ADDON_ID = 'bilibili-translator@pkkls.dev';

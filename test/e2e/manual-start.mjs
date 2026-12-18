@@ -20,7 +20,7 @@ if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
   process.exit(2);
 }
 
-const ROW = '.webcast-chatroom___item';
+const ROW = '.danmaku-item';
 const LIST = '[data-kt-rows]';
 const TR = '.kt-translation, .kt-translation-inline, .kt-translation-replace';
 const rowHtml = (t) => messageRow(t);

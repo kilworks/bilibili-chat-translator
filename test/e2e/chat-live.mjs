@@ -20,10 +20,10 @@ import { chromium } from './playwright.mjs';
 import { feuille } from './feuille.mjs';
 import { messageRow } from './bilibili-dom.mjs';
 
-// Name and text already share one line in Bilibili's markup; the badges would only add their own
+// Name and text already share one line in Bilibili's markup; the fan medal would only add its own
 // width. `break-all` is what the site sets on its chat, and what our lines have to undo.
 const LAYOUT_RANGEE = `
-  .NkS2Invn>span:first-child{display:none}.chat{word-break:break-all}`;
+  .fans-medal-item-ctnr{display:none}.chat{word-break:break-all}`;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -60,7 +60,7 @@ const LINES = [
   ['eighth', '진짜 대박이다', 'ko', 'this is seriously amazing'],
 ];
 
-// Each line as a Bilibili row (recon of 2026-12-14), the markup the product reads.
+// Each line as a Bilibili row (recon of 2026-12-15), the markup the product reads.
 const HTML_LIGNES = LINES.map(([who, said]) => messageRow(said, who));
 
 const PAGE = (scheme) => `<!doctype html>
@@ -84,8 +84,8 @@ const PAGE = (scheme) => `<!doctype html>
   .col > h2 { margin:0 0 8px; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
               color:var(--dim); font-weight:600; }
   .chat { block-size:420px; overflow:hidden; }
-  .webcast-chatroom___item { padding:3px 4px; }${LAYOUT_RANGEE}
-  .v8LY0gZF { font-weight:700; color:var(--pseudo) !important; }
+  .danmaku-item { padding:3px 4px; }${LAYOUT_RANGEE}
+  .user-name { font-weight:700; color:var(--pseudo) !important; }
 </style></head>
 <body><div id="cols"></div><script>${js}</script></body></html>`;
 
@@ -130,7 +130,7 @@ for (const scheme of ['dark', 'light']) {
             for (const [k, [who, said, lang, meaning]] of lines.entries()) {
               const holder = document.createElement('div');
               holder.innerHTML = htmls[k];
-              const row = holder.querySelector('.webcast-chatroom___item');
+              const row = holder.querySelector('.danmaku-item');
               const target = pickInjectionTarget(row);
               chat.appendChild(holder);
               if (style === 'brut') continue;
@@ -161,7 +161,7 @@ for (const scheme of ['dark', 'light']) {
               );
             }
           }
-          const rows = [...chat.querySelectorAll('.webcast-chatroom___item')];
+          const rows = [...chat.querySelectorAll('.danmaku-item')];
           const box = chat.getBoundingClientRect();
           const visible = rows.filter((r) => r.getBoundingClientRect().bottom <= box.bottom).length;
           const heights = rows.slice(0, 8).map((r) => +r.getBoundingClientRect().height.toFixed(1));

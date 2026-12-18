@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from './playwright.mjs';
 import { poserLangueCible } from './kick-actions.mjs';
-import { bilibiliChat, bilibiliPage, messageRow, ROOM_TWO, roomMessage, roomUrl, routeBilibili } from './bilibili-dom.mjs';
+import { bilibiliChat, bilibiliPage, giftRow, messageRow, ROOM_TWO, roomMessage, roomUrl, routeBilibili } from './bilibili-dom.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // Par defaut le repertoire de build. `KT_EXT` permet de pointer sur un paquet
@@ -218,17 +218,18 @@ const RANGEES = 8;
 // qu'une fois qu'elle porte une rangee. Le champ de saisie n'existe que pour les
 // modes qui ecrivent : sans compte, Bilibili n'en montre pas.
 const LISTE = '[data-kt-rows]';
-const SEL_RANGEE = '.webcast-chatroom___item';
-const SEL_SOURCE = '.webcast-chatroom___content-with-emoji-text';
+const SEL_RANGEE = '.danmaku-item';
+const SEL_SOURCE = '.danmaku-item-right';
 
 const htmlRangee = (texte, pseudo) => messageRow(texte, pseudo);
 
-/** Les mots de Bilibili et du salon, poses comme des rangees : jamais traduits. */
+/** Les mots de Bilibili et du salon, poses comme Bilibili les pose (sa propre classe, jamais danmaku-item) : jamais traduits.
+    Un lecteur qui tape « 关注了 » dans le chat ecrit un vrai message : sur Bilibili l'avis est une ligne a part. */
 const REGLEMENT = '欢迎来到直播间，请文明发言';
-const AVIS = '关注了';
+const AVIS = '投喂';
 
 const FIXTURE = bilibiliPage(
-  roomMessage(REGLEMENT) + htmlRangee('大家早上好', 'pseudo0') + htmlRangee(AVIS, 'pseudo00'),
+  roomMessage(REGLEMENT) + htmlRangee('大家早上好', 'pseudo0') + giftRow('pseudo00'),
   { composer: COMPOSE || ESQUIVE },
 );
 
@@ -384,7 +385,7 @@ async function remplacerTextes(textes, depart = 1) {
 }
 
 /** Le champ de saisie d'un compte connecte (jamais vu). */
-const COMPOSEUR = '.webcast-chatroom___textarea';
+const COMPOSEUR = 'textarea.chat-input';
 
 const SEL_TR = '.kt-translation, .kt-translation-inline, .kt-translation-replace';
 
@@ -567,13 +568,13 @@ if (OVERRIDE) {
   await ecrire('textarea', saisie, () => saisie.inputValue());
   await page.evaluate(() => {
     const bloc = document.createElement('div');
-    bloc.className = 'zone-container editor-kit-container';
+    bloc.className = 'chat-input-editor';
     bloc.contentEditable = 'true';
     bloc.style.minHeight = '40px';
-    document.querySelector('.webcast-chatroom___input-container').replaceWith(bloc);
+    document.querySelector('textarea.chat-input').replaceWith(bloc);
   });
   await page.waitForTimeout(1500);
-  const bloc = page.locator('.zone-container');
+  const bloc = page.locator('.chat-input-editor');
   await bloc.click();
   await bloc.type(`${ECRIT} today`, { delay: 25 });
   await page.waitForTimeout(6000);
@@ -684,7 +685,7 @@ if (OVERRIDE) {
     )
     .catch(() => {});
   // Suivi du bas : liste pleine (elle defile), lecteur en bas, traductions presentes.
-  const SEL_DEFIL = '.webcast-chatroom___list';
+  const SEL_DEFIL = '#chat-history-list';
   const ecart = () =>
     page.evaluate((s) => {
       const l = document.querySelector(s);
@@ -774,7 +775,7 @@ if (OVERRIDE) {
   // `/<salle>`, l'ancien chat est retire et un neuf est construit.
   await page.evaluate(({ login, html }) => {
     history.pushState({}, '', `/${login}`);
-    const ancien = document.querySelector('.webcast-chatroom');
+    const ancien = document.querySelector('#aside-area-vm');
     const tmp = document.createElement('div');
     tmp.innerHTML = html;
     ancien.replaceWith(tmp.firstElementChild);
@@ -807,7 +808,8 @@ if (OVERRIDE) {
   const avisTraduits = await page.evaluate(
     ({ mots, selTr, selRangee }) =>
       [...document.querySelectorAll(selRangee)].filter((r) => mots.some((m) => r.textContent.includes(m)) && r.querySelector(selTr)).length,
-    { mots: [REGLEMENT, AVIS], selTr: SEL_TR, selRangee: SEL_RANGEE },
+    // Toutes les lignes du chat : les avis n'ont pas la classe des messages, SEL_RANGEE ne les verrait pas.
+    { mots: [REGLEMENT, AVIS], selTr: SEL_TR, selRangee: '#chat-items > .chat-item' },
   );
   console.log(`avis du salon    ${avisTraduits} traduit(s) sur 2`);
   if (avisTraduits) fails0.push(`${avisTraduits} avis du salon traduit(s)`);
