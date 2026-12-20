@@ -13,8 +13,9 @@ Free, no Bilibili account, nothing to set up. 43 languages, in the chat and in t
 
 Sister of [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator),
 [Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) and
-[Douyin Chat Translator](https://github.com/kilworks/douyin-chat-translator). Not on the stores yet: load the zip by hand
-(see [Install](#install)).
+[Douyin Chat Translator](https://github.com/kilworks/douyin-chat-translator). On the
+[Chrome Web Store](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf);
+the Firefox listing is in review (see [Install](#install)).
 
 ## How it works
 
@@ -74,7 +75,9 @@ installed by hand asks GitHub for the latest release tag, at most every six hour
 
 ## Install
 
-Chrome, Brave, Edge 111+ and Firefox 128+: no store listing yet, so load the zip by hand.
+Chrome, Brave, Edge 111+: install it from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf),
+which keeps it up to date. Firefox 128+: the addons.mozilla.org listing is in review, so load the zip by hand for now.
 
 To load it by hand, download the zip for your browser from the
 [latest release](https://github.com/kilworks/bilibili-chat-translator/releases/latest) and unzip it, or build both with
