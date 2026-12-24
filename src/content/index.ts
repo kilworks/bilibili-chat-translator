@@ -54,6 +54,18 @@ async function loadChatTable(locale: string): Promise<void> {
 
 const log = rootLogger.child('content');
 
+/** How long the page itself waits before answering the popup, so a frame that shows the chat answers first. */
+const START_FALLBACK_MS = 150;
+
+/** The page itself, not a room embedded in it. A frame the page cannot read counts as embedded. */
+function isTopFrame(): boolean {
+  try {
+    return window.top === window;
+  } catch {
+    return false;
+  }
+}
+
 // Dev builds only (KT_DEV=1): the page asks for an extension reload, so a
 // local test run can pick up a fresh build without brave://extensions.
 // The page can also read which build is running (data-kt-build), so a test
@@ -661,11 +673,19 @@ async function main(): Promise<void> {
     } else if (msg?.type === LANG_BLOCKED_ASK) {
       // The popup's one line about the language allowlist, from the same count as the bar.
       sendResponse({ count: pipeline.langBlockedCount() });
-    } else if (msg?.type === START_ASK) {
-      sendResponse({ waiting: isWaiting() });
-    } else if (msg?.type === START_SET) {
-      if (currentSlug && settings.startMode === 'manual') startHere(currentSlug, true);
-      sendResponse({ waiting: isWaiting() });
+    } else if (msg?.type === START_ASK || msg?.type === START_SET) {
+      // The popup asks every frame of the tab: the chat can live in an embedded
+      // room rather than in the page itself. Every frame on a channel starts it,
+      // and the first answer wins, so the frame that shows a channel's chat
+      // answers at once, an embed without one keeps quiet, and the page itself answers a
+      // little later when no frame showed a chat.
+      if (msg.type === START_SET && currentSlug && settings.startMode === 'manual') startHere(currentSlug, true);
+      if (currentSlug && findChatPanel()) {
+        sendResponse({ waiting: isWaiting() });
+      } else if (isTopFrame()) {
+        setTimeout(() => sendResponse({ waiting: isWaiting() }), START_FALLBACK_MS);
+        return true;
+      }
     }
     return false;
   });

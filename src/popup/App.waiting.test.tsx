@@ -83,7 +83,9 @@ describe('popup, manual start', () => {
     expect(root.textContent).not.toContain('Today');
     start(root)!.click();
     for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
-    expect(sendMessage).toHaveBeenCalledWith(7, { type: 'start.set' }, { frameId: 0 });
+    // Every frame of the tab: the chat can live in an embedded room, not in the page itself.
+    expect(sendMessage).toHaveBeenCalledWith(7, { type: 'start.set' });
+    expect(sendMessage).toHaveBeenCalledWith(7, { type: 'start.state' });
     expect(start(root)).toBeUndefined();
   });
 
@@ -105,7 +107,7 @@ describe('popup, manual start', () => {
     stubTab(true);
     expect(start(await mount())).toBeUndefined();
     // Auto mode has nothing to ask the tab.
-    expect(sendMessage).not.toHaveBeenCalledWith(7, { type: 'start.state' }, { frameId: 0 });
+    expect(sendMessage.mock.calls.some(([, m]) => (m as { type: string }).type === 'start.state')).toBe(false);
   });
 
   it('shows nothing when the tab has no content script', async () => {
