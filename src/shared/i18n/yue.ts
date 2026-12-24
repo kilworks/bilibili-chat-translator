@@ -299,4 +299,6 @@ export const yue: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "輸入有效的電子郵件地址，例如 name@example.com。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "沒有內建公共伺服器，輸入您自己的 https://Lingva 伺服器即可使用。",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "未用真實帳號測試過：喺嗶哩嗶哩聊天室打字要有嗶哩嗶哩帳號。",
+  "Not started on this channel": "呢個頻道仲未開始",
+  "Start": "開始",
 };

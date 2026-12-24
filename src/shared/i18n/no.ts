@@ -269,4 +269,6 @@ export const no: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Skriv inn en gyldig e-postadresse, for eksempel navn@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Ingen offentlig server er innebygd. Skriv inn din egen https:// Lingva-server for å bruke den.",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Ikke testet med en ekte konto: du må ha en Bilibili-konto for å skrive i Bilibili-chatten.",
+  "Not started on this channel": "Ikke startet på denne kanalen",
+  "Start": "Start",
 };

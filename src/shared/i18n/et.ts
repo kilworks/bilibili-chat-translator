@@ -269,4 +269,6 @@ export const et: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Sisestage kehtiv e-posti aadress, nt nimi@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Avalikku serverit pole sisse ehitatud. Sisesta oma https:// Lingva server selle kasutamiseks.",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Pole päris kontoga testitud: Bilibili vestlusesse kirjutamiseks on vaja Bilibili kontot.",
+  "Not started on this channel": "Sellel kanalil veel käivitamata",
+  "Start": "Käivita",
 };
