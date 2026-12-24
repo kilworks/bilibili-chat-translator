@@ -305,4 +305,6 @@ export const cs: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Zadejte platnou e-mailovou adresu, například jméno@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Není zabudován žádný veřejný server. Chcete-li jej používat, zadejte svůj vlastní server https:// Lingva.",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Netestováno se skutečným účtem: psaní do chatu Bilibili vyžaduje účet Bilibili.",
+  "Not started on this channel": "Na tomto kanálu zatím nespuštěno",
+  "Start": "Spustit",
 };

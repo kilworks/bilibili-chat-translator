@@ -269,4 +269,6 @@ export const he: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "הזן כתובת אימייל חוקית, כמו name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "אין שרת ציבורי מובנה. הזן https:// שרת Lingva משלך כדי להשתמש בו.",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "לא נבדק עם חשבון אמיתי: כתיבה בצ'אט של Bilibili דורשת חשבון Bilibili.",
+  "Not started on this channel": "עדיין לא הופעל בערוץ הזה",
+  "Start": "הפעלה",
 };
