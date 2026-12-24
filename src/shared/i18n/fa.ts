@@ -271,4 +271,5 @@ export const fa: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "با حساب واقعی آزمایش نشده است: نوشتن در گفتگوی Bilibili به حساب Bilibili نیاز دارد.",
   "Not started on this channel": "در این کانال هنوز شروع نشده",
   "Start": "شروع",
+  "Keep messages deleted by a moderator": "نگه داشتن پیام‌هایی که ناظر حذف کرده است",
 };

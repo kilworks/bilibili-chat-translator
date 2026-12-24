@@ -271,4 +271,5 @@ export const hu: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Valódi fiókkal nem teszteltük: a Bilibili-chatbe íráshoz Bilibili-fiók kell.",
   "Not started on this channel": "Még nincs elindítva ezen a csatornán",
   "Start": "Indítás",
+  "Keep messages deleted by a moderator": "A moderátor által törölt üzenetek megtartása",
 };

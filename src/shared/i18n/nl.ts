@@ -271,4 +271,5 @@ export const nl: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Niet getest met een echt account: om in de Bilibili-chat te schrijven heb je een Bilibili-account nodig.",
   "Not started on this channel": "Nog niet gestart op dit kanaal",
   "Start": "Starten",
+  "Keep messages deleted by a moderator": "Berichten bewaren die een moderator heeft verwijderd",
 };

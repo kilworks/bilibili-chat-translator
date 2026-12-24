@@ -271,4 +271,5 @@ export const id: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Belum diuji dengan akun asli: menulis di chat Bilibili memerlukan akun Bilibili.",
   "Not started on this channel": "Belum dimulai di channel ini",
   "Start": "Mulai",
+  "Keep messages deleted by a moderator": "Simpan pesan yang dihapus moderator",
 };

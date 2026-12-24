@@ -271,4 +271,5 @@ export const lv: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Nav pārbaudīts ar īstu kontu: lai rakstītu Bilibili tērzēšanā, vajadzīgs Bilibili konts.",
   "Not started on this channel": "Šajā kanālā vēl nav palaists",
   "Start": "Palaist",
+  "Keep messages deleted by a moderator": "Saglabāt moderatora dzēstās ziņas",
 };

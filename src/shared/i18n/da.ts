@@ -271,4 +271,5 @@ export const da: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Ikke testet med en rigtig konto: du skal have en Bilibili-konto for at skrive i Bilibili-chatten.",
   "Not started on this channel": "Ikke startet i denne kanal",
   "Start": "Start",
+  "Keep messages deleted by a moderator": "Behold beskeder slettet af en moderator",
 };

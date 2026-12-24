@@ -271,4 +271,5 @@ export const ta: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "உண்மையான கணக்கில் சோதிக்கப்படவில்லை: Bilibili அரட்டையில் எழுத Bilibili கணக்கு தேவை.",
   "Not started on this channel": "இந்தச் சேனலில் இன்னும் தொடங்கப்படவில்லை",
   "Start": "தொடங்கவும்",
+  "Keep messages deleted by a moderator": "மாடரேட்டர் நீக்கிய செய்திகளை வைத்திரு",
 };

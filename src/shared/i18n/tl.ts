@@ -271,4 +271,5 @@ export const tl: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Hindi pa nasusubukan sa totoong account: kailangan ng Bilibili account para makapagsulat sa chat ng Bilibili.",
   "Not started on this channel": "Hindi pa nasisimulan sa channel na ito",
   "Start": "Simulan",
+  "Keep messages deleted by a moderator": "Panatilihin ang mga mensaheng binura ng moderator",
 };

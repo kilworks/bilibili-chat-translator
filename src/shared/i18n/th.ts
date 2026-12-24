@@ -271,4 +271,5 @@ export const th: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "ยังไม่ได้ทดสอบกับบัญชีจริง: การเขียนในแชต Bilibili ต้องมีบัญชี Bilibili",
   "Not started on this channel": "ยังไม่ได้เริ่มในช่องนี้",
   "Start": "เริ่ม",
+  "Keep messages deleted by a moderator": "เก็บข้อความที่ถูกลบโดยผู้ดูแล",
 };

@@ -307,4 +307,5 @@ export const pl: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Nie przetestowano na prawdziwym koncie: pisanie na czacie Bilibili wymaga konta Bilibili.",
   "Not started on this channel": "Jeszcze nie uruchomiono na tym kanale",
   "Start": "Uruchom",
+  "Keep messages deleted by a moderator": "Zachowaj wiadomości usunięte przez moderatora",
 };

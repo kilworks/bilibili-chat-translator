@@ -271,4 +271,5 @@ export const tr: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Gerçek bir hesapla test edilmedi: Bilibili sohbetine yazmak için Bilibili hesabı gerekir.",
   "Not started on this channel": "Bu kanalda henüz başlatılmadı",
   "Start": "Başlat",
+  "Keep messages deleted by a moderator": "Moderatörün sildiği mesajları sakla",
 };

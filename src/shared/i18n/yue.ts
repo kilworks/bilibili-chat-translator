@@ -301,4 +301,5 @@ export const yue: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "未用真實帳號測試過：喺嗶哩嗶哩聊天室打字要有嗶哩嗶哩帳號。",
   "Not started on this channel": "呢個頻道仲未開始",
   "Start": "開始",
+  "Keep messages deleted by a moderator": "保留版主刪除的訊息",
 };

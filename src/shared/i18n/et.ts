@@ -271,4 +271,5 @@ export const et: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Pole päris kontoga testitud: Bilibili vestlusesse kirjutamiseks on vaja Bilibili kontot.",
   "Not started on this channel": "Sellel kanalil veel käivitamata",
   "Start": "Käivita",
+  "Keep messages deleted by a moderator": "Säilita moderaatori kustutatud sõnumid",
 };

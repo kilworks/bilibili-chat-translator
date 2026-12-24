@@ -271,4 +271,5 @@ export const ca: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "No s'ha provat amb un compte real: per escriure al xat de Bilibili cal un compte de Bilibili.",
   "Not started on this channel": "Encara no iniciat en aquest canal",
   "Start": "Inicia",
+  "Keep messages deleted by a moderator": "Conserva els missatges suprimits per un moderador",
 };

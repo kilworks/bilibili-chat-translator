@@ -271,4 +271,5 @@ export const vi: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Chưa thử với tài khoản thật: cần có tài khoản Bilibili để viết trong khung chat Bilibili.",
   "Not started on this channel": "Chưa bắt đầu ở kênh này",
   "Start": "Bắt đầu",
+  "Keep messages deleted by a moderator": "Giữ tin nhắn bị người kiểm duyệt xóa",
 };

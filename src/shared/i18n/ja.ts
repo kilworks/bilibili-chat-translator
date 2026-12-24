@@ -271,4 +271,5 @@ export const ja: Record<string, string> = {
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "実際のアカウントでは未検証です。Bilibiliのチャットに書き込むにはBilibiliアカウントが必要です。",
   "Not started on this channel": "このチャンネルではまだ開始していません",
   "Start": "開始",
+  "Keep messages deleted by a moderator": "モデレーターが削除したメッセージを残す",
 };
