@@ -269,4 +269,6 @@ export const ar: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "أدخل عنوان بريد إلكتروني صالحًا، مثل name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "لا يوجد خادم عام مدمج. أدخل خادم https:// Lingva الخاص بك لاستخدامه.",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "لم يُختبر بحساب حقيقي: الكتابة في دردشة Bilibili تتطلب حساب Bilibili.",
+  "Not started on this channel": "لم تبدأ بعد في هذه القناة",
+  "Start": "بدء",
 };

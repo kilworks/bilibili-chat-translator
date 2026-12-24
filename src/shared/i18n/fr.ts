@@ -269,4 +269,6 @@ export const fr: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Entre une adresse e-mail valide, par exemple nom@exemple.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Aucun serveur public intégré. Entre l'adresse https:// de ton serveur Lingva pour l'utiliser.",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Non testé avec un vrai compte : écrire dans le chat Bilibili demande un compte Bilibili.",
+  "Not started on this channel": "Pas encore lancé sur cette chaîne",
+  "Start": "Lancer",
 };

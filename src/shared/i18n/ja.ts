@@ -269,4 +269,6 @@ export const ja: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "name@example.com のような有効なメールアドレスを入力してください。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "パブリックサーバーは組み込まれていません。独自の https:// Lingva サーバーを入力して使用してください。",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "実際のアカウントでは未検証です。Bilibiliのチャットに書き込むにはBilibiliアカウントが必要です。",
+  "Not started on this channel": "このチャンネルではまだ開始していません",
+  "Start": "開始",
 };
