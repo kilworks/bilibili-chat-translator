@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A question is no longer given the translation remembered for the same words without the question mark.
 - A line is no longer given the translation remembered for the same words with another emoji, sign or unit at its end: "nice 👎" could show the answer of "nice 👍", and "50€" the one of "50$".
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola!" still offered the translation of "hola", and Tab took the "!" out of your message.
+- When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
 
 ### Added
 
