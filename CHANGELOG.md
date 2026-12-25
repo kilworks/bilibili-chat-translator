@@ -62,6 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
 - The language button in the message box comes and goes with its setting, without reloading the page.
 - Options, Filters: every filter now applies to the messages already on screen, not only to the next ones: languages, rooms, users, bots, minimum length and glossary. Taken off, it gives the translations back.
+- English chat slang is translated by what it means: "he is cooked", "no cap", "he got clapped" or "this game is mid" came back as cooked food, a bottle cap, applause and a half. Expressions that can also be meant literally are left as they are.
+- Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 110 expressions: "oh la vache" came back as "oh the cow", "que onda" as "what a wave", "ないす" as "Noisu". The message on screen does not change.
 
 ### Added
 
