@@ -10,6 +10,7 @@ import {
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
+  EMOTE_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
   NOTICE_TEXT,
@@ -150,6 +151,11 @@ export function extractMessageText(row: Element): string {
   });
   const text = asRead(parts.map((e) => e.textContent ?? '').join(' '));
   return NOTICE_TEXT.test(text) ? '' : text;
+}
+
+/** The emotes of the message, by name: a picture whose `alt` says it. */
+export function extractEmoteNames(row: Element): string[] {
+  return Array.from(row.querySelectorAll(EMOTE_SELECTOR), (img) => img.getAttribute('alt')?.trim() ?? '').filter(Boolean);
 }
 
 /**

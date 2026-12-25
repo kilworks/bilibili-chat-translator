@@ -36,6 +36,12 @@ export const REPLAY_ROW_SELECTOR = ':not(*)';
  */
 export const TEXT_SELECTOR = '.danmaku-item-right, [data-a-target="chat-message-text"]';
 
+/**
+ * The pictures among the words of a message, a sticker's own included: `alt` is the name. The medal
+ * beside the author is outside. The second one is Twitch's, for the shared tests (see TEXT_SELECTOR).
+ */
+export const EMOTE_SELECTOR = '.danmaku-item-right img[alt], [data-a-target="chat-line-message-body"] img[alt]';
+
 /** Bilibili's notices have their own classes (above): no text needs telling apart. */
 export const NOTICE_TEXT = /(?!)/;
 

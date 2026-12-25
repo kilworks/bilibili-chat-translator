@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
   findChatContainer,
   findChatPanel,
   findComposer,
+  findStickers,
   isShown,
   matchesMessageRow,
   pickInjectionTarget,
@@ -200,5 +202,19 @@ describe('characters nobody sees', () => {
 
   it('stay where they make an emoji or a Persian word', () => {
     for (const text of ['🏳️‍🌈', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'می‌خوام']) expect(read(text)).toBe(text);
+  });
+});
+
+describe('extractEmoteNames', () => {
+  it('names the pictures of the message, not the medal beside the name', () => {
+    const row = mount(bilibiliChat(messageRow('主播好', '观众甲', emoji('赞') + emoji('比心'))));
+    row.querySelector('.fans-medal-content')!.insertAdjacentHTML('afterbegin', '<img alt="牌子" src="data:,">');
+    expect(extractEmoteNames(row)).toEqual(['赞', '比心']);
+    expect(extractEmoteNames(mount(bilibiliChat(messageRow('主播好'))))).toEqual([]);
+  });
+
+  it('names a sticker sent alone', () => {
+    document.body.innerHTML = bilibiliChat(stickerRow('比心'));
+    expect(extractEmoteNames(findStickers(document.body)[0]!)).toEqual(['比心']);
   });
 });
