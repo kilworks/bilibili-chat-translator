@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
 - Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 - Coming back to a tab that was hidden no longer leaves the newest message under the edge of the chat when a translation landed in the meantime.
+- Reading or writing in Portuguese (Portugal) gives the Portuguese of Portugal with Google: "autocarro" and "casa de banho", no longer the Brazilian "ônibus" and "banheiro". Messages already translated change within three days.
+- A browser set to "Portuguese" with no country reads in Brazilian Portuguese by default, unless its list also names Portugal first.
 
 ### Added
 
