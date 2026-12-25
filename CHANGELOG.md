@@ -54,6 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Filters: a common expression the extension translates by itself is judged by the language it is written in, not by the one the room is supposed to speak.
 - A link, even written without https ("example.com/page"), comes out of the translation exactly as it was typed, in its place in the sentence, and your glossary leaves it alone. Google rewrote "x.com/someone" as "x.com/alguien", and a link the extension knew was taken out of the sentence. Words with a dot that only look like a link are kept as words.
 - A link no longer comes back glued to the next link or word of the translation, and "@name.tv" stays whole.
+- The invisible character some chat add-ons put at the end of a message no longer sends "KEKW" or laughter to be translated, nor gets the same message translated twice.
+- The writing preview comes back when you type again a text you had just erased.
+- Lines that a word taken off the blocked list gives back are translated too.
+- With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
+- The language button in the message box comes and goes with its setting, without reloading the page.
 
 ### Added
 

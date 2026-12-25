@@ -9,6 +9,8 @@ const ui = vi.hoisted(() => ({
   chip: '',
   inserted: [] as string[],
   onInsert: undefined as (() => void) | undefined,
+  /** The language button is in the box. */
+  chipIn: false,
 }));
 const net = vi.hoisted(() => ({
   asked: [] as string[],
@@ -40,8 +42,8 @@ vi.mock('./composeUi', () => ({
   noteComposeInserted: () => undefined,
 }));
 vi.mock('./langChip', () => ({
-  mountLangChip: () => undefined,
-  unmountLangChip: () => undefined,
+  mountLangChip: () => void (ui.chipIn = true),
+  unmountLangChip: () => void (ui.chipIn = false),
   updateLangChip: (s: { mode: string }) => void (ui.chip = s.mode),
 }));
 vi.mock('./usage', () => ({ countUsage: () => undefined }));
@@ -510,5 +512,29 @@ describe('a short line whose language nobody names', () => {
   it('is not where it was measured to help nobody', async () => {
     expect(await start('nice hat', 'en', { targetLang: 'de' })).toEqual([undefined]);
     expect(await start('petit stream', 'en', { composeTargetLang: 'es' })).toEqual([undefined]);
+  });
+});
+
+describe('coming back to a text whose preview was put away', () => {
+  it('gives its preview back after a stop on a text with nothing to translate', async () => {
+    const el = composer();
+    for (const other of ['hello everyone, I am watching this stream with my friends tonight', 'h']) {
+      await previewFor(el, 'hola amigo como estas');
+      typeInto(el, other);
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+      expect(ui.state).toBe('hidden');
+      await previewFor(el, 'hola amigo como estas');
+    }
+  });
+});
+
+describe('the language button in the box', () => {
+  it('comes and goes with its setting, without a reload', () => {
+    const base = { ...defaultSettings(), composeEnabled: true, composeTargetLang: 'en' };
+    ui.chipIn = false;
+    controller!.updateSettings({ ...base, showComposerChip: true });
+    expect(ui.chipIn).toBe(true);
+    controller!.updateSettings({ ...base, showComposerChip: false });
+    expect(ui.chipIn).toBe(false);
   });
 });

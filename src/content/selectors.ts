@@ -19,6 +19,7 @@ import {
   TEXT_SELECTOR,
   USERNAME_ATTRS,
 } from './platform';
+import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
   containers: LIST_SELECTORS,
@@ -147,11 +148,7 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  const text = parts
-    .map((e) => e.textContent ?? '')
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = asRead(parts.map((e) => e.textContent ?? '').join(' '));
   return NOTICE_TEXT.test(text) ? '' : text;
 }
 
