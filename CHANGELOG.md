@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A translation that fails late no longer puts its error on another message, nor wipes that message's translation, and the waiting mark "…" no longer stays on a line whose answer was dropped.
 - A retry, a second attempt or an on-device answer that lands after you changed the reading language no longer puts an error on the line nor takes its new translation off. The "…" of the message now on the line stays until that message is answered.
 - When someone writes a message, then another, then the first one again, the first line keeps its translation after you change the reading language or the display, or scroll back up to it. It was taken for a repeat of the later one and stayed untranslated.
+- A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
+- Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 
 ### Added
 
