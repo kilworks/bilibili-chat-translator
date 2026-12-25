@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reading or writing in Portuguese (Portugal) gives the Portuguese of Portugal with Google: "autocarro" and "casa de banho", no longer the Brazilian "ônibus" and "banheiro". Messages already translated change within three days.
 - A browser set to "Portuguese" with no country reads in Brazilian Portuguese by default, unless its list also names Portugal first.
 - A "!command" followed by a sentence in Chinese, Japanese or Thai is translated: these languages put no space between words, so the whole sentence counted as one word. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is left as typed, however long it is.
+- In the language lists, the Enter that confirms a word typed with a Chinese or Japanese input method no longer picks a language. The arrows and Escape stay with it too while it composes.
 
 ### Added
 
