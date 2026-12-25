@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your glossary writes "$" signs exactly as you typed them.
 - The numbers of the day start again at midnight. They stayed those of the day before until a new line was translated.
 - While the writing preview refreshes after you typed more, Tab no longer moves you out of the message box, and Escape closes the preview for good.
+- A translation you double-click to copy no longer stays pale.
 
 ### Added
 
