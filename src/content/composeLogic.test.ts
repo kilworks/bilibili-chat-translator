@@ -44,6 +44,11 @@ describe('emotes in your own message', () => {
     expect(motsPourMoteur('regarde https://x.io/abcGGGG @joeOOOO')).toBe('regarde https://x.io/abcGGGG @joeOOOO');
   });
 
+  it('still drops an emote name held at its end, and keeps a word held the same way', () => {
+    for (const emote of ['kekwWWW', 'copiumMMM', 'sadKEKWWW', 'hopiumMMM', 'plonkKKK']) expect(motsPourMoteur(`so funny ${emote} really`), emote).toBe('so funny really');
+    for (const word of ['letsGOOOO', 'nopePPP', 'basedDDD', 'whatTTT']) expect(motsPourMoteur(`so funny ${word} really`), word).toBe(`so funny ${word.toLowerCase()} really`);
+  });
+
   it('treats an emote name typed as a word like an emote', () => {
     expect(motsPourMoteur('regarde ce chat PepePls')).toBe('regarde ce chat'); // what 7TV's Tab writes
     expect(motsPourMoteur('pepeLaugh trop drole')).toBe('trop drole');

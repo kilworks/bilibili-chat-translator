@@ -124,6 +124,14 @@ describe('mentionsOf', () => {
   it('returns each @mention once, as typed', () => {
     expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual(['@mysite']);
     expect(mentionsOf('no mention here')).toEqual([]);
+  });
+});
+
+describe('a site name typed as an @name', () => {
+  it('goes whole, its end included', () => {
+    expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
   });
 });

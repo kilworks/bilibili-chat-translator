@@ -52,6 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Filters: one variant of a language in the allowlist takes the others too: a line in Portuguese is translated when only "Portuguese (Brazil)" is picked.
 - Options, Filters: the address of a room pasted in a room list counts as the number of that room.
 - Options, Filters: a common expression the extension translates by itself is judged by the language it is written in, not by the one the room is supposed to speak.
+- A link, even written without https ("example.com/page"), comes out of the translation exactly as it was typed, in its place in the sentence, and your glossary leaves it alone. Google rewrote "x.com/someone" as "x.com/alguien", and a link the extension knew was taken out of the sentence. Words with a dot that only look like a link are kept as words.
+- A link no longer comes back glued to the next link or word of the translation, and "@name.tv" stays whole.
 
 ### Added
 
