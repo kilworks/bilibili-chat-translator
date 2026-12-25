@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One blank answer from Google among others, a passing error of its server or a slow group of messages no longer makes the extension give up on it: the other address of Google is asked, and the next service keeps the time to answer.
 - Two settings changed at the same moment are both kept: the second used to undo the first.
 - Your glossary writes "$" signs exactly as you typed them.
+- The numbers of the day start again at midnight. They stayed those of the day before until a new line was translated.
 
 ### Added
 
