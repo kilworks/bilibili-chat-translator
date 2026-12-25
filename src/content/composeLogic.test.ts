@@ -37,6 +37,13 @@ describe('emotes in your own message', () => {
     expect(remettreEmotes('hello', 'bonjour')).toBe('hello');
   });
 
+  it('keeps a word shouted at its end, in lower case, outside links and names', () => {
+    expect(motsPourMoteur('letsGOOO on gagne')).toBe('letsgooo on gagne');
+    expect(remettreEmotes("let's go we win", 'letsGOOO on gagne')).toBe("let's go we win");
+    expect(remettreEmotes('the code', 'le code abCCCdE')).toBe('the code abCCCdE');
+    expect(motsPourMoteur('regarde https://x.io/abcGGGG @joeOOOO')).toBe('regarde https://x.io/abcGGGG @joeOOOO');
+  });
+
   it('treats an emote name typed as a word like an emote', () => {
     expect(motsPourMoteur('regarde ce chat PepePls')).toBe('regarde ce chat'); // what 7TV's Tab writes
     expect(motsPourMoteur('pepeLaugh trop drole')).toBe('trop drole');
@@ -281,5 +288,24 @@ describe('toucheEchange', () => {
     for (const k of ['a', ' ', 'Escape', 'ArrowDown', 'Backspace']) {
       expect(toucheEchange(frappe(k), 'tab-and-enter')).toBe(false);
     }
+  });
+});
+
+describe('a real name shaped like an emote name', () => {
+  it('stays in the sentence the engine translates', () => {
+    for (const text of ['I use macOS every day', 'my youTube channel is live', 'we play gtaRP tonight', "macOS's update, youTube!"]) {
+      expect(motsPourMoteur(text)).toBe(text);
+    }
+    expect(motsPourMoteur('so funny pepeLaugh on youTube')).toBe('so funny on youTube');
+  });
+
+  it('is kept when it is typed with a lowercase start', () => {
+    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen', 'gamingPCs', 'youTubers', 'liverpoolFC', 'characterAI'];
+    expect(names.filter((w) => motsPourMoteur(`I saw ${w} today`) !== `I saw ${w} today`)).toEqual([]);
+  });
+
+  it('does not save an emote name that ends like a product, holds one, or is held at its end', () => {
+    const emotes = ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'wavePC', 'kekTV', 'omegaPC', 'pogOS', 'monkaS', 'monkaSSS', 'catJAM', 'peepoHAPPYYY', 'letsGO', 'kekWWW', 'sadgeEEE', 'hahaHAAAA', 'ratJAMMM', 'abCCCdE'];
+    expect(emotes.filter((w) => motsPourMoteur(`so funny ${w} really`) !== 'so funny really')).toEqual([]);
   });
 });

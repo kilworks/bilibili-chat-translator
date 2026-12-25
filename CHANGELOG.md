@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A "!command" followed by a sentence in Chinese, Japanese or Thai is translated: these languages put no space between words, so the whole sentence counted as one word. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is left as typed, however long it is.
 - In the language lists, the Enter that confirms a word typed with a Chinese or Japanese input method no longer picks a language. The arrows and Escape stay with it too while it composes.
 - Writing in Chinese, or in another language with its own script: a short line such as "petit stream" is no longer spelled out by sound when you read in French, Spanish, Portuguese or Italian. Common stream phrases ("bon stream", "bonne année", "dommage", "que crack") are translated by what they mean.
+- Writing preview: names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence.
+- A word shouted at its end, such as "letsGOOOO" or "noOOOO", is read as the word it is: the writing preview dropped it, and in the chat the translation service handed it back as it was.
 
 ### Added
 
