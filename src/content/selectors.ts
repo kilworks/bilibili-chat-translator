@@ -15,6 +15,7 @@ import {
   NOTICE_TEXT,
   REPLAY_ROW_SELECTOR,
   ROW_SELECTOR,
+  STICKER_SELECTOR,
   TEXT_SELECTOR,
   USERNAME_ATTRS,
 } from './platform';
@@ -89,6 +90,12 @@ export function enclosingMessageRow(node: Node): Element | undefined {
 
 export function findAllRows(container: ParentNode): Element[] {
   return Array.from(container.querySelectorAll(ROW_SELECTOR));
+}
+
+/** The stickers sent alone, `root` itself included: no words, so no row to translate, but a filter can hide them. */
+export function findStickers(root: ParentNode): Element[] {
+  const inside = Array.from(root.querySelectorAll(STICKER_SELECTOR));
+  return root instanceof Element && root.matches(STICKER_SELECTOR) ? [root, ...inside] : inside;
 }
 
 /**

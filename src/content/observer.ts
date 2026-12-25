@@ -5,6 +5,7 @@ import {
   extractUsername,
   findAllRows,
   findChatContainer,
+  findStickers,
   isDeletedRow,
   isShown,
   matchesMessageRow,
@@ -69,9 +70,13 @@ export class ChatObserver {
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
 
-  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false) {
+  /** A row no message is handed on for: a deleted one, one without words, a sticker sent alone. A filter may still hide it. */
+  private onUntold: ((row: Element, deleted: boolean) => void) | undefined;
+
+  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false, onUntold?: (row: Element, deleted: boolean) => void) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
+    this.onUntold = onUntold;
   }
 
   start(): void {
@@ -166,6 +171,7 @@ export class ChatObserver {
           if (matchesMessageRow(node)) candidates.add(node);
           else {
             for (const row of findAllRows(node)) candidates.add(row);
+            this.tellStickers(node);
           }
         }
         // Upward, for the recycling case the comment above describes. Replacing
@@ -217,6 +223,7 @@ export class ChatObserver {
     });
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
 
+    this.tellStickers(container);
     // Last: a line can reset this observer from its callback (room change), which must find both observers to drop.
     for (const row of findAllRows(container)) {
       this.process(row);
@@ -231,6 +238,7 @@ export class ChatObserver {
     if (isDeletedRow(row)) {
       removeAllArtifacts(pickInjectionTarget(row));
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
+      this.onUntold?.(row, true);
       return;
     }
     this.watchDeletion(row);
@@ -246,6 +254,7 @@ export class ChatObserver {
       // toward dom.row.seen means the message selectors stopped matching, which
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
+      this.onUntold?.(row, false);
       return;
     }
     const username = extractUsername(row) ?? '';
@@ -267,6 +276,10 @@ export class ChatObserver {
       text,
       usernameGuess: username || undefined,
     });
+  }
+
+  private tellStickers(root: ParentNode): void {
+    if (this.onUntold) for (const sticker of findStickers(root)) this.onUntold(sticker, false);
   }
 
   /** Takes off what the previous message of this row left: the pipeline leaves it on a line it skips. */

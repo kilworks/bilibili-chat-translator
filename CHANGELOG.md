@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The "…" that marks a line waiting for its translation appears after one second instead of a quarter of a second, so it no longer flashes on lines that are translated right away. In "translate on hover" mode it still comes at once, since you asked for that line.
+- Options, Filters: a blocked word is also found when it is disguised. "fish" hides "fiiish", "f1sh" and "f!sh", "casino" hides "c@sino" and "casino777", and a star at the end takes everything that starts the same ("viewbot*"). Short words and real words around them are left alone.
+- With languages picked in the allowlist, a line whose language the extension cannot tell is now translated instead of dropped. If the service finds it is in a language you did not pick, the line is left as it is.
 
 ### Fixed
 
@@ -46,7 +48,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Writing in Chinese, or in another language with its own script: a short line such as "petit stream" is no longer spelled out by sound when you read in French, Spanish, Portuguese or Italian. Common stream phrases ("bon stream", "bonne année", "dommage", "que crack") are translated by what they mean.
 - Writing preview: names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence.
 - A word shouted at its end, such as "letsGOOOO" or "noOOOO", is read as the word it is: the writing preview dropped it, and in the chat the translation service handed it back as it was.
+- Options, Filters: a blocked word is also found when its capitals are other letters ("scheiße" hides "SCHEISSE", the Turkish "sıkıcı" hides "SIKICI") and when it is written in bold or wide letters ("𝗖𝗮𝘀𝗶𝗻𝗼").
+- Options, Filters: one variant of a language in the allowlist takes the others too: a line in Portuguese is translated when only "Portuguese (Brazil)" is picked.
+- Options, Filters: the address of a room pasted in a room list counts as the number of that room.
+- Options, Filters: a common expression the extension translates by itself is judged by the language it is written in, not by the one the room is supposed to speak.
 
 ### Added
 
 - Live chat translation for Bilibili web lives (`live.bilibili.com`), built from Douyin Chat Translator 1.0.0 (`0d2b46f`).
+- Options, Filters: "Languages I already read". Messages in the languages you tick stay as they are, everything else is translated.
+- Options, Filters: "Hide messages from blocked users", off by default. On, their messages and stickers leave the chat, those already on screen included. Turning it off brings them back.

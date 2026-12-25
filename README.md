@@ -44,8 +44,8 @@ The settings also say it was not tested.
   `https://` server)
 - **On-device translation** in Chrome and Edge where the browser offers it: no network, no quota, and
   the text never leaves your computer
-- **Filters**: mute users or rooms, hide lines containing a word, translate only the languages you pick, a glossary for
-  names the engines mangle
+- **Filters**: mute users or rooms, hide what a muted user writes, hide lines containing a word, leave the languages you
+  already read as they are, translate only the languages you pick, a glossary for names the engines mangle
 - **Four display styles**: under the message, on the same line, in place of it, or only on hover
 - **Pause one room** from the chat bar without stopping the others. Changing rooms or updating the extension keeps open
   tabs translating, no reload
@@ -103,7 +103,7 @@ Measured signed out on 2026-12-15, in rooms taken from Bilibili's most watched l
 | A message | `.chat-item.danmaku-item`, except a sticker sent on its own (`.chat-emoticon`) |
 | Its text | `.danmaku-item-right`; the fan medal and the name sit before it, in `.danmaku-item-left` |
 | Its author | the row's `data-uname`. Signed out, Bilibili masks every name (`n***`, 56 of 56): a masked name is read as no name |
-| Bilibili's own lines | gifts (`.gift-item`), stickers sent alone and the room rules (`.convention-msg`) carry their own classes and are never read |
+| Bilibili's own lines | gifts (`.gift-item`), stickers sent alone and the room rules (`.convention-msg`) carry their own classes and are never read. A sticker is only hidden with its author's messages, when you ask for that |
 | Where the translation goes | the end of the row, after the words, so "same line" and "in place" stay on the author's line |
 | The room | the number in the address (`/blanc/<room>` too, the frame event pages use). Its language is taken as Chinese, which settles lines written only with Han characters |
 | The message box | a sign-in notice where the box goes when signed out; signed in it is expected to be a text area, never seen: see [How it works](#how-it-works) |
@@ -155,7 +155,8 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
   default), on-device first, or on-device only (the compose preview is then off, it only knows the cloud engines)
 - **Display**: target language, display style, original text and language badge, text size, line spacing, typeface, accent
   colour, chat theme, the compose preview (with its "not tested" note), and whether rooms start on their own or on demand
-- **Filters**: bots, users, rooms, keywords (matched as whole words), source languages, and a glossary of replacements
+- **Filters**: bots, the languages you already read, users and a switch to hide their messages, rooms, blocked words,
+  source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-room rate limit, backup and restore (the file never
   holds your DeepL key, your MyMemory email or your Lingva server)
 - **Activity**: messages translated, cache hits, every language seen in chat, and why each of the last 50 lines was
@@ -189,6 +190,20 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 50 lines and says why each one was translated or left alone. Most skipped lines are skipped on purpose: repeats, single
 characters, only emoji or laughter, or already in your reading language. If the tab shows nothing at all, the extension is
 not seeing the chat: run the live tool above, or open an issue.
+
+**What does a blocked word catch?** The whole word, in any case: `rat` does not hide `congrats`. A letter held three times
+or more still counts (`fiiish`). From four letters on, so do digits and signs used as letters (`f1sh`, `c@sino`), accents you
+did not type and digits stuck to the end (`casino777`), as long as one real letter is left. End a word with `*` to catch
+everything that starts the same: `viewbot*` hides `viewbots` and `viewbotting`. In a name after `@`, only the exact word
+counts: `king` does not hide `@king99`.
+
+**A line in a language I did not allow was sent to the translation service.** When the extension cannot tell a line's
+language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your
+allowlist, the line is left as it is.
+
+**A line in a language I already read was still translated.** The extension leaves a line before translating it only when it
+is sure of the language, and otherwise follows the service's answer. With "on-device only" no service answers, so a line
+whose language is only guessed is still translated.
 
 **The chat bar says "Not translated here".** Your room lists leave this room out. The popup has a button to Filters.
 

@@ -31,6 +31,7 @@ import {
   SELECTORS,
   findChatPanel,
   findComposer,
+  findStickers,
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
@@ -238,7 +239,14 @@ async function main(): Promise<void> {
       username: msg.usernameGuess ?? '',
       isBot: false,
     }).catch((e: unknown) => log.warn('line failed', e));
-  }, () => !settings.pauseWhenHidden);
+  }, () => !settings.pauseWhenHidden, (row, deleted) => {
+    if (!estOrphelin()) pipeline.onWordlessRow(row, deleted);
+  });
+
+  /** The pipeline hides and shows the rows by itself when the settings change. Stickers sent alone are not among them. */
+  function reapplyToStickers(): void {
+    for (const sticker of findStickers(document)) pipeline.onWordlessRow(sticker, false);
+  }
 
   // ── On-device chip state ───────────────────────────────────────────
   function computeLocalChip(): LocalChipState {
@@ -399,6 +407,7 @@ async function main(): Promise<void> {
     // premiere ligne arrive.
     const vue = vueLocale(settings, slug);
     pipeline.updateSettings(vue);
+    reapplyToStickers();
     compose.updateSettings(vue);
     updateFloatingBar(vue, isWaiting());
 
@@ -641,6 +650,7 @@ async function main(): Promise<void> {
     setUsageEnabled(next.usageStats);
     const vue = vueLocale(next);
     pipeline.updateSettings(vue);
+    reapplyToStickers();
     compose.updateSettings(vue);
     // Les trois reglages de lisibilite sont des proprietes sur la racine : les
     // reposer suffit, rien n'est a redessiner ligne par ligne.

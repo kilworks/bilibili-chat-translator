@@ -269,6 +269,10 @@ export const ms: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Masukkan alamat e-mel yang sah, seperti name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Tiada pelayan awam terbina dalam. Masukkan pelayan https:// Lingva anda sendiri untuk menggunakannya.",
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "Belum diuji dengan akaun sebenar: menulis dalam sembang Bilibili memerlukan akaun Bilibili.",
+  "Hide messages from blocked users": "Sembunyikan mesej daripada pengguna yang disekat",
+  "Languages I already read": "Bahasa yang sudah saya fahami",
+  "Messages in these languages stay as they are. Everything else is translated.": "Mesej dalam bahasa ini dibiarkan seperti sedia ada. Yang lain diterjemahkan.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Turut mengesan f1sh dan fiiish. Tanda bintang di hujung mengesan semua perkataan yang bermula sama: viewbot*",
   "Not started on this channel": "Belum dimulakan pada saluran ini",
   "Start": "Mulakan",
 };
