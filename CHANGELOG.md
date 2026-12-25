@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola!" still offered the translation of "hola", and Tab took the "!" out of your message.
 - When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
 - DeepL is tried again as soon as you correct its key: the new key inherited the five minutes of rest the refused one had earned. Google answering for another language no longer puts it ahead of a DeepL that works.
+- One blank answer from Google among others, a passing error of its server or a slow group of messages no longer makes the extension give up on it: the other address of Google is asked, and the next service keeps the time to answer.
 
 ### Added
 
