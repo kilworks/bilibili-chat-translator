@@ -169,38 +169,62 @@ describe('ChatObserver lifecycle', () => {
   });
 });
 
-describe('a reader scrolled up in the list', () => {
-  it('is not taken back to the end when the rows are read again', () => {
-    let resized: () => void = () => {};
+describe('the place of the reader in the list', () => {
+  let resized: () => void = () => {};
+  let live = 0;
+
+  /** A list 500 px tall holding `total` px of lines, the reader at `top`. */
+  function readAt(total: number, top: number): { list: HTMLElement; height: (to: number) => void } {
+    live = 0;
     vi.stubGlobal(
       'ResizeObserver',
       class {
         constructor(cb: () => void) {
+          live++;
           resized = cb;
         }
         observe(): void {}
-        disconnect(): void {}
+        disconnect(): void {
+          live--;
+          resized = () => {};
+        }
       },
     );
     const list = boundList() as HTMLElement;
-    let height = 1000;
-    let top = 200;
     Object.defineProperties(list, {
-      scrollHeight: { get: () => height },
+      scrollHeight: { get: () => total },
       clientHeight: { get: () => 500 },
-      scrollTop: { get: () => Math.min(top, height - 500), set: (v: number) => (top = Math.min(v, height - 500)) },
+      scrollTop: { get: () => Math.min(top, total - 500), set: (v: number) => (top = Math.min(v, total - 500)) },
     });
+    return { list, height: (to) => (total = to) };
+  }
+
+  it('is not moved to the end, when they had scrolled up, by the rows being read again', () => {
+    const { list, height } = readAt(1000, 200);
     const obs = new ChatObserver(() => {});
     obs.start();
 
     // A language change: the translations go, the list is short enough to end where the reader is.
-    height = 660;
+    height(660);
     obs.reset();
-    height = 1000;
+    height(1000);
     resized();
-    obs.stop();
-
     expect(list.scrollTop).toBe(200);
+    obs.stop();
+  });
+
+  it('stays at the end when a translation lands while the tab is hidden', () => {
+    const { list, height } = readAt(1000, 500);
+    const obs = new ChatObserver(() => {});
+    obs.start();
+    obs.pause();
+    height(1046);
+    obs.start();
+    resized();
+    expect(live).toBe(1);
+    expect(list.scrollTop).toBe(546);
+    obs.stop();
+    expect(live).toBe(0);
   });
 });
 

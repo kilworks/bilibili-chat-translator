@@ -80,9 +80,14 @@ export class ChatObserver {
     this.tryAttach();
   }
 
-  stop(): void {
+  /** The tab is hidden: the list is still followed, a translation asked before can land under its last line. */
+  pause(): void {
     this.running = false;
     this.detach();
+  }
+
+  stop(): void {
+    this.pause();
     this.followed?.stop();
     this.followed = undefined;
   }

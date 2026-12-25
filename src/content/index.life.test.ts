@@ -86,6 +86,42 @@ describe('a tab that is hidden and paused', () => {
     await attendre(60);
     expect(recues.some((r) => r.includes('une ligne pendant que l onglet dort'))).toBe(true);
   });
+
+  it('keeps the newest line in view when a translation lands meanwhile', async () => {
+    page('/9101');
+    const list = document.querySelector('#chat-history-list')!;
+    let height = 1000;
+    let top = 500;
+    Object.defineProperties(list, {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => 500 },
+      scrollTop: { get: () => top, set: (v: number) => (top = Math.min(v, height - 500)) },
+    });
+    let grown: () => void = () => undefined;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        private readonly cb: () => void;
+        constructor(cb: () => void) {
+          this.cb = cb;
+        }
+        observe(el: Element): void {
+          if (el === list) grown = this.cb;
+        }
+        disconnect(): void {
+          if (grown === this.cb) grown = () => undefined;
+        }
+      },
+    );
+    await injecter('a');
+    const masque = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    height = 1046;
+    masque.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    grown();
+    expect(top).toBe(546);
+  });
 });
 
 const chat = (v: string): string => `/${v}`;
