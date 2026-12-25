@@ -41,6 +41,16 @@ const health: Record<CloudProviderId, ProviderHealth> = {
   lingva: { consecutiveFailures: 0, cooldownUntilMs: 0 },
 };
 
+/**
+ * Forget what a provider did under a key or an address that has just been replaced.
+ * A new object, not a cleared one: a request still out with the old key marks the old one.
+ */
+export function resetProviderHealth(id: CloudProviderId): void {
+  health[id] = { consecutiveFailures: 0, cooldownUntilMs: 0 };
+  // Nor does the engine that stood in for it keep the lead.
+  stickyProvider = undefined;
+}
+
 function buildContext(settings: Settings, signal?: AbortSignal): ProviderContext {
   return {
     deeplApiKey: settings.deeplApiKey,
@@ -70,11 +80,10 @@ function withDeadline<T>(id: CloudProviderId, ms: number, ctx: ProviderContext, 
   });
 }
 
-function markFailure(id: CloudProviderId, code: string, message: string): void {
+function markFailure(id: CloudProviderId, h: ProviderHealth, code: string, message: string): void {
   // 'unsupported' = the provider can't translate to this target — not a health
   // problem. Skip it for this request without cooling the provider down.
   if (code === 'unsupported') return;
-  const h = health[id];
   h.lastError = message;
   h.lastErrorMs = Date.now();
   h.consecutiveFailures += 1;
@@ -174,7 +183,10 @@ function eligibleOrder(settings: Settings, ctx: ProviderContext, targetLang?: st
     live.includes(stickyProvider) &&
     live[0] !== stickyProvider
   ) {
-    return [stickyProvider, ...live.filter((id) => id !== stickyProvider)];
+    // It passes only the engines that failed: one that works keeps the place the
+    // reader gave it. An answer for another language can make a lower one sticky.
+    const working = live.slice(0, live.indexOf(stickyProvider)).filter((id) => health[id].consecutiveFailures === 0);
+    return [...new Set([...working, stickyProvider, ...live])];
   }
   return live;
 }
@@ -191,6 +203,8 @@ export async function translateGroup(
   concurrency: number,
 ): Promise<TranslationOutcome[]> {
   const ctx = buildContext(settings);
+  // The health these settings answer for: see resetProviderHealth.
+  const healthThen = { ...health };
   const results = new Array<TranslationOutcome | undefined>(reqs.length);
   const unresolved = new Set<number>(reqs.map((_, i) => i));
   let lastError: ProviderError | undefined;
@@ -240,7 +254,7 @@ export async function translateGroup(
           withDeadline(id, PROVIDER_BATCH_DEADLINE_MS, ctx, (c) => batchFn(batchReqs, c));
         const out = __KT_METRICS__ ? await metrics.measure(`provider.${id}.batch`, runBatch) : await runBatch();
         const throttled = out.find((r) => r.throttled)?.throttled;
-        if (throttled) markFailure(id, throttled.code, throttled.message);
+        if (throttled) markFailure(id, healthThen[id], throttled.code, throttled.message);
         else markSuccess(id, !answered);
         answered = true;
         if (__KT_METRICS__) metrics.count(`chain.depth.${depth}`);
@@ -262,7 +276,7 @@ export async function translateGroup(
       } catch (err: unknown) {
         lastError = asProviderError(id, err);
         log.warn(`batch ${id} failed:`, lastError.code, lastError.message);
-        markFailure(id, lastError.code, lastError.message);
+        markFailure(id, healthThen[id], lastError.code, lastError.message);
         // fall through to next provider with the same unresolved set
         continue;
       }
@@ -307,7 +321,7 @@ export async function translateGroup(
       answered = true;
       if (__KT_METRICS__) metrics.count(`chain.depth.${depth}`);
     } else if (anyFail) {
-      markFailure(id, lastError?.code ?? 'unknown', lastError?.message ?? 'failed');
+      markFailure(id, healthThen[id], lastError?.code ?? 'unknown', lastError?.message ?? 'failed');
     }
   }
 

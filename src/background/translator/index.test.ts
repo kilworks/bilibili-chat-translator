@@ -156,6 +156,32 @@ describe('the sticky provider expires', () => {
   });
 });
 
+// Writing in a Japanese chat goes to Google (DeepL is kept for the languages it wins at).
+// That one answer then put Google ahead of a DeepL that had failed nothing, for a minute of reading.
+describe('the sticky provider and an engine that works', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('keeps DeepL first for a French reader after a message written in Japanese', async () => {
+    vi.resetModules();
+    const { translateGroup: fresh } = await import('./index');
+    globalThis.fetch = vi.fn(async (url: string) =>
+      new URL(url).hostname.endsWith('.deepl.com')
+        ? new Response(JSON.stringify({ translations: [{ detected_source_language: 'EN', text: 'bien joué' }] }), { status: 200 })
+        : new Response(googleBody(SEMANTIC), { status: 200 }),
+    ) as unknown as typeof fetch;
+    const s = { ...settings(['deepl', 'google']), deeplApiKey: 'k:fx' };
+    const provider = async (targetLang: string) => {
+      const [o] = await fresh([{ messageId: targetLang, text: 'nice play', targetLang }], s, 1);
+      return o?.ok ? o.result.provider : undefined;
+    };
+    expect(await provider('ja')).toBe('google');
+    expect(await provider('fr')).toBe('deepl');
+  });
+});
+
 describe('the detected language comes back in the product codes', () => {
   const originalFetch = globalThis.fetch;
   afterEach(() => {
@@ -174,6 +200,47 @@ describe('the detected language comes back in the product codes', () => {
       expect(out?.ok && out.result.detectedLang).toBe(ours);
     });
   }
+});
+
+// A refused key rests DeepL for five minutes. The corrected key inherited that rest.
+describe('a corrected DeepL key', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+  const line = [{ messageId: 'd1', text: 'hello there', targetLang: 'fr' }];
+  const withKey = (deeplApiKey: string) => ({ ...settings(['deepl', 'google']), deeplApiKey });
+
+  it('is tried at once, even when a request sent with the old key is refused after the change', async () => {
+    vi.resetModules();
+    const { translateGroup: fresh, getProviderStatus, resetProviderHealth } = await import('./index');
+    let refuseLate: () => void = () => undefined;
+    let asked = 0;
+    globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      if (new URL(url).hostname === 'translate.googleapis.com') return new Response(googleBody('google'), { status: 200 });
+      asked++;
+      const auth = new Headers(init?.headers).get('Authorization') ?? '';
+      if (auth.includes('good')) {
+        return new Response(JSON.stringify({ translations: [{ detected_source_language: 'EN', text: 'deepl' }] }), { status: 200 });
+      }
+      if (asked === 3) await new Promise<void>((r) => (refuseLate = r));
+      return new Response('', { status: 403 });
+    }) as unknown as typeof fetch;
+    const provider = (o: Awaited<ReturnType<typeof fresh>>) => (o[0]?.ok ? o[0].result.provider : undefined);
+
+    expect(provider(await fresh(line, withKey('bad'), 1))).toBe('google');
+    expect(provider(await fresh(line, withKey('bad'), 1)), 'a refused key rests').toBe('google');
+    expect(asked).toBe(1);
+
+    resetProviderHealth('deepl');
+    expect(provider(await fresh(line, withKey('good'), 1)), 'the new key').toBe('deepl');
+    const late = fresh(line, withKey('bad'), 1);
+    await vi.waitFor(() => expect(asked).toBe(3));
+    resetProviderHealth('deepl');
+    refuseLate();
+    await late;
+    expect(getProviderStatus(withKey('good')).find((p) => p.id === 'deepl')?.cooldownLeftSec).toBe(0);
+  });
 });
 
 describe('a provider that never answers', () => {
