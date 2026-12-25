@@ -54,6 +54,16 @@ describe('engine switch and strategy, with the on-device API', () => {
   });
 });
 
+// "Nothing sent online" is true here, unlike on Kick: the worker refuses every request under that strategy
+// (background/index.test.ts) and the writing preview is off (compose.test.ts).
+describe('what on-device only covers', () => {
+  it('says the chat is not translated where the browser has no on-device engine', () => {
+    mount({ localEnabled: true, engineMode: 'local-only' });
+    expect(host!.textContent).toContain('incoming chat is not translated');
+    expect(host!.textContent).not.toContain('cloud engines translate everything');
+  });
+});
+
 describe('without the on-device API (Firefox)', () => {
   it('changes nothing: both controls stay as they were', () => {
     const { check, select } = mount({ localEnabled: false, engineMode: 'local-only' });

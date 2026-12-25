@@ -56,8 +56,7 @@ export const zh: Record<string, string> = {
   'Show source language badge': '显示源语言标记',
   'Show which provider was used': '显示所用的翻译服务',
   'Enable compose preview': '启用输入预览',
-  'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.':
-    '发送前先翻译你输入的内容。聊天输入框上方会实时显示预览，点击即可把译文填入。使用的引擎和翻译服务与收到的聊天相同。',
+  "Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.": '发送前先翻译你输入的内容。聊天输入框上方会实时显示预览，点击即可把译文填入。',
   'Engine': '引擎',
   'Strategy': '策略',
   'Enable on-device translation': '启用本地翻译',
@@ -67,6 +66,7 @@ export const zh: Record<string, string> = {
   'Leave empty to translate every detected language. Pick specific ones to ONLY translate those (e.g. only JA + KO).':
     '留空则翻译检测到的所有语言。选了具体语言，就只翻译这些语言（例如只翻译 JA 和 KO）。',
   'Skip messages already in target language': '跳过已是目标语言的消息',
+  "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "关闭后，明显是你的语言的消息仍会跳过。只有不确定的消息才可能被翻译。",
   'Ignore common bot accounts (StreamElements, Nightbot, …)':
     '忽略常见的机器人账号（StreamElements、Nightbot 等）',
   'Channel allowlist (only translate on these)': '直播间白名单（只在这些直播间翻译）',
@@ -253,6 +253,7 @@ export const zh: Record<string, string> = {
   'Cloud first, on-device if needed (recommended)': '优先云端，必要时用本地（推荐）',
   'On-device only (nothing sent online)': '仅本地（不向网络发送任何内容）',
   'This browser cannot translate on your computer, so the cloud engines translate everything.': '此浏览器无法在你的电脑上翻译，所以全部由云端引擎翻译。',
+  "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "此浏览器无法在你的电脑上翻译：使用此策略时，收到的聊天不会被翻译。",
   'On-device translates on your computer: free, fast, private, no daily limit. Each language is a one-time download: pick it below, or "Local" in the chat.': '本地翻译在你的电脑上完成：免费、快速、私密，没有每日限额。每种语言只需下载一次：在下方选择，或点击聊天中的“本地”。',
   'Download languages →': '下载语言 →',
   'Ready': '正常',
@@ -261,7 +262,7 @@ export const zh: Record<string, string> = {
   'Paused': '已暂停',
   'Show key': '显示密钥',
   'Save DeepL for European languages': '只对欧洲语言使用 DeepL',
-  'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.': 'DeepL 只用于它最擅长的欧洲语言。其他语言（日语、阿拉伯语、印地语等）优先使用免费引擎，这样你的 DeepL 配额能用得更久。',
+  "What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.": "关键在于你要翻译成哪种语言。翻译成大多数欧洲语言时，DeepL 保持在上方顺序中的位置。翻译成其他语言（日语、阿拉伯语、印地语等）时，优先使用免费引擎，这样你的 DeepL 配额能用得更久。",
   'Show the floating bar at the top of chat': '在聊天顶部显示浮动栏',
   'Clicking the preview': '点击预览时',
   'Puts it in the chat box': '填入聊天输入框',
