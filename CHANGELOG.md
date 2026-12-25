@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While the writing preview refreshes after you typed more, Tab no longer moves you out of the message box, and Escape closes the preview for good.
 - A translation you double-click to copy no longer stays pale.
 - A translation that fails late no longer puts its error on another message, nor wipes that message's translation, and the waiting mark "…" no longer stays on a line whose answer was dropped.
+- A retry, a second attempt or an on-device answer that lands after you changed the reading language no longer puts an error on the line nor takes its new translation off. The "…" of the message now on the line stays until that message is answered.
 
 ### Added
 

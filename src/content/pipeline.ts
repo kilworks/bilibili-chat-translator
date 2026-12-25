@@ -285,7 +285,7 @@ export class TranslationPipeline {
     const dedupKey = meta.username.toLowerCase();
     if (dedupKey && !isReplayRow(meta.rowElement)) {
       const last = this.userDedup.get(dedupKey)?.deref();
-      if (last?.isConnected && last !== meta.rowElement && extractMessageText(last) === rawText) {
+      if (last?.isConnected && !isDeletedRow(last) && last !== meta.rowElement && extractMessageText(last) === rawText) {
         return leave(localised('skipDuplicate', 'the same user just sent this'), 'skip_filter');
       }
       this.userDedup.set(dedupKey, new WeakRef(meta.rowElement));
@@ -503,6 +503,8 @@ export class TranslationPipeline {
     // The reader changed language meanwhile: neither this answer nor its error is for this row any more.
     if (target !== this.effTarget) return this.leaveStale(msg);
     if ((!outcome || (!outcome.ok && outcome.error.code !== 'channel_budget')) && (await this.answerOnDevice(msg, real, sourceLang, hint))) return;
+    // Again: the model took its time too.
+    if (target !== this.effTarget) return this.leaveStale(msg);
     if (!outcome) {
       this.showFailure(msg, real);
       return;
@@ -576,8 +578,10 @@ export class TranslationPipeline {
    * and `normalized` so a second refusal ends as a skip instead of looping.
    */
   private async retryNormalized(msg: IncomingDomMessage, flat: string): Promise<void> {
+    const target = this.effTarget;
     await ensureLid(flat);
-    const outcome = await this.requestCloud(flat, this.effTarget, msg.channel, true, confidentLanguage(flat));
+    const outcome = await this.requestCloud(flat, target, msg.channel, true, confidentLanguage(flat));
+    if (target !== this.effTarget) return this.leaveStale(msg);
     if (!outcome?.ok) {
       if (this.leaveRecycled(msg)) return;
       this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
@@ -614,8 +618,10 @@ export class TranslationPipeline {
   /** ⟳ button: re-translate ignoring caches (and skip the same-lang guard). */
   private async forceRetranslate(msg: IncomingDomMessage, real: string): Promise<void> {
     showLoading(msg.injectionTarget);
+    const target = this.effTarget;
     this.noteAsk(msg);
-    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, true);
+    const outcome = await this.requestCloud(real, target, msg.channel, true);
+    if (target !== this.effTarget) return this.leaveStale(msg);
     if (!outcome || !outcome.ok) {
       // A failed retry must not delete the button that started it.
       this.showFailure(msg, real);
@@ -829,10 +835,10 @@ export class TranslationPipeline {
     if (!this.leaveRecycled(msg)) removeAllArtifacts(msg.injectionTarget);
   }
 
-  /** True when the row holds another message by now. Only our own "…" is taken back: nothing else would remove it. */
+  /** True when the row holds another message by now. Only our own "…" is taken back, unless the new message asked since: it is waiting under its own. */
   private leaveRecycled(msg: IncomingDomMessage): boolean {
     if (!this.rowRecycled(msg)) return false;
-    for (const child of [...msg.injectionTarget.children]) if (child.classList.contains('kt-loading')) child.remove();
+    this.leaveStale(msg);
     return true;
   }
 

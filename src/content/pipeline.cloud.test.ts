@@ -138,6 +138,57 @@ describe('TranslationPipeline, cloud first', () => {
     expect(rowElement.querySelector('.kt-loading')).not.toBeNull();
   });
 
+  // Four paths look at the reading language before they wait, then draw an error or wipe the row.
+  it('leaves the row alone when a pressed retry fails after the reading language changed', async () => {
+    const { localEngine } = await import('./localEngine');
+    Object.assign(localEngine, { isReady: () => false });
+    const answers: ((v: unknown) => void)[] = [];
+    sendMock.mockImplementation(() => new Promise((r) => answers.push(r)));
+    const p = reader();
+    await p.onDomMessage(domMsg());
+    await vi.waitFor(() => expect(answers).toHaveLength(1));
+    answers[0]!(failure('no_provider'));
+    await flush();
+    vi.mocked(showError).mock.calls[0]![2]!();
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    p.updateSettings({ ...defaultSettings(), enabled: true, targetLang: 'ar', pauseWhenHidden: false });
+    answers[1]!(failure('no_provider'));
+    await flush();
+    expect(showError).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the row alone when the second attempt fails after the reading language changed', async () => {
+    const answers: ((v: unknown) => void)[] = [];
+    sendMock.mockImplementation(() => new Promise((r) => answers.push(r)));
+    const p = reader({ localEnabled: false });
+    const msg = domMsg();
+    msg.injectionTarget.textContent = 'muuuuy biennnn';
+    await p.onDomMessage({ ...msg, text: 'muuuuy biennnn' });
+    await vi.waitFor(() => expect(answers).toHaveLength(1));
+    answers[0]!({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'muuuuy biennnn', detectedLang: 'es', provider: 'google', cached: false } } });
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    vi.mocked(removeAllArtifacts).mockClear();
+    vi.mocked(markSkipped).mockClear();
+    p.updateSettings({ ...defaultSettings(), enabled: true, targetLang: 'ar', pauseWhenHidden: false });
+    answers[1]!(failure('no_provider'));
+    await flush();
+    expect(removeAllArtifacts).not.toHaveBeenCalled();
+    expect(markSkipped).not.toHaveBeenCalled();
+  });
+
+  it('draws no error when the language changes while the model is answering', async () => {
+    let give!: (v: string) => void;
+    onDevice.mockImplementationOnce(() => new Promise<string>((_, no) => (give = () => no(new Error('gone')))));
+    sendMock.mockResolvedValue(failure('no_provider'));
+    const p = reader();
+    await p.onDomMessage(domMsg());
+    await vi.waitFor(() => expect(onDevice).toHaveBeenCalled());
+    p.updateSettings({ ...defaultSettings(), enabled: true, targetLang: 'ar', pauseWhenHidden: false });
+    give('');
+    await flush();
+    expect(showError).not.toHaveBeenCalled();
+  });
+
   it('drops the second answer of a line moved to another row, too', async () => {
     memSet.mockClear();
     const stretched = 'muuuuy biennnn';
@@ -338,6 +389,23 @@ describe('TranslationPipeline, waiting on the worker', () => {
       expect(m.injectionTarget.querySelector('.kt-translation')).not.toBeNull();
     });
   }
+
+  it('leaves the waiting mark of the message that took the row when the old one fails', async () => {
+    const answers: ((v: unknown) => void)[] = [];
+    sendMock.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+    const p = reader();
+    const m = line(206);
+    await p.onDomMessage(m);
+    await vi.advanceTimersByTimeAsync(10);
+    m.injectionTarget.textContent = 'otra persona escribe otra cosa';
+    await p.onDomMessage({ ...m, id: 'w206b', text: m.injectionTarget.textContent });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(answers).toHaveLength(2);
+    m.injectionTarget.insertAdjacentHTML('beforeend', '<span class="kt-loading"></span>');
+    answers[0]!({ type: 'translate.result', payload: { ok: false, error: { code: 'no_provider', message: 'x' } } });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(m.injectionTarget.querySelector('.kt-loading')).not.toBeNull();
+  });
 
   it('shows the placeholder once an answer is slow to come', async () => {
     let answer: (v: unknown) => void = () => undefined;
