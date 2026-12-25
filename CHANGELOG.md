@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DeepL is tried again as soon as you correct its key: the new key inherited the five minutes of rest the refused one had earned. Google answering for another language no longer puts it ahead of a DeepL that works.
 - One blank answer from Google among others, a passing error of its server or a slow group of messages no longer makes the extension give up on it: the other address of Google is asked, and the next service keeps the time to answer.
 - Two settings changed at the same moment are both kept: the second used to undo the first.
+- Your glossary writes "$" signs exactly as you typed them.
 
 ### Added
 
