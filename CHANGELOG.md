@@ -80,6 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The writing preview translates a message of one Chinese or Korean character that is a word, such as "好", "对" or "네", as the chat already does.
 - The question mark, comma or full stop that ends an Arabic, Urdu or Hindi sentence is no longer taken for the end of a link, in the chat and in the writing preview alike.
 - A click on the writing preview with the right or middle button no longer replaces the message you typed. Only the left button inserts the translation.
+- The languages of the Activity tab have their names in the language you chose for the extension, no longer in the one of the browser.
 
 ### Added
 
