@@ -39,8 +39,9 @@ The settings also say it was not tested.
 - **The extension speaks them too**: settings, popup and chat bar in all 43, picked from a menu with flags
 - **Only what viewers say**: gifts, stickers sent on their own and the room rules, which Bilibili draws among the messages,
   are never sent to an engine
-- **Names and links stay as typed**: an @name or a link comes back in its place in the sentence, and so does the name of
-  someone who already wrote in the room, unless it is also an ordinary word. The engines never see them
+- **Names and links stay as typed**, in what you read and in what you write: a link, or an @name in Latin letters, keeps
+  its place in the sentence and no engine sees it. In the chat, so does the name of someone who already wrote in the
+  room, unless it is also an ordinary word
 - **Free out of the box** with Google Translate. Add your own free DeepL key for better European languages;
   MyMemory takes over when an engine fails or gives no answer within 8 seconds (and you can point Lingva at your own
   `https://` server)
@@ -179,6 +180,7 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 
 - Writing in the chat is untested on the real site (above).
 - Signed out, Bilibili masks viewers' names, so muting a user only works on the names you can see.
+- A name in Chinese letters is read as words, with or without its @: only names in Latin letters are kept as typed.
 - Bilibili's own lines are told apart by their classes. A new kind of line drawn with the message classes would be
   translated until `ROW_SELECTOR` leaves it out.
 - Messages that reply to another viewer, and emoji inside a message, did not show up in 16 minutes of the busiest room, so

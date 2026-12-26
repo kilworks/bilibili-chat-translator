@@ -74,6 +74,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Japanese typed in Latin letters, such as "nani kore yabai", is translated with Google. It came back as it was, or was read as Italian or Slovenian.
 - "donated 555" keeps its amount in the translation: 555 and 2333 are laughter beside Thai or Chinese only.
 - A shouted "no" at the start of a sentence no longer turns it into its opposite. "不不不我断网了" (no! I lost the connection) could be asked a second time as "不我断网了", and "nooo se me ha cortado el wifi" as "no se me ha cortado el wifi" (the wifi did not go down). When nothing else in the line is stretched, a line the service hands back stays untranslated.
+- A link typed without https stays whole and in its place in the writing preview. "rejoins discord.gg/abcXYZ pour jouer avec nous" lost "abcXYZ", which came back at the end of the sentence. A message that is only such a link gets no preview, as with https.
+- The writing preview keeps every @name and link when MyMemory answers in place of Google. "@some_user no vas a ganar hoy" came back as "⟧ you won't win today ⟦0", or without the name, and a link was glued to the next word. A name whose place is lost now goes in front, a link at the end. "amig@s" is a word there too, no longer an "@s" to keep apart.
+- FACEIT stays FACEIT in the writing preview, as in the chat.
+- The writing preview translates a message of one Chinese or Korean character that is a word, such as "好", "对" or "네", as the chat already does.
+- The question mark, comma or full stop that ends an Arabic, Urdu or Hindi sentence is no longer taken for the end of a link, in the chat and in the writing preview alike.
+- A click on the writing preview with the right or middle button no longer replaces the message you typed. Only the left button inserts the translation.
 
 ### Added
 
