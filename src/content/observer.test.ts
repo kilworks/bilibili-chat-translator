@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
+import { KeptLines } from './kept';
 import { bilibiliChat, messageRow, stickerRow } from './bilibiliFixtures';
 
 /** The list holding rows: the one the observer binds. */
@@ -353,12 +354,109 @@ describe('a translation removed by the site', () => {
   });
 });
 
+// Off by default. On, a line the site takes off the page from between two others keeps its words, its
+// author and its translation, under the line before it.
+describe('keeping a deleted message', () => {
+  let list: Element;
+  const fire = (recs: Partial<MutationRecord>[]) =>
+    created.filter((r) => r.target === list).at(-1)!.cb!(
+      recs.map((rec) => ({ type: 'childList', addedNodes: [], removedNodes: [], ...rec })) as unknown as MutationRecord[],
+      {} as MutationObserver,
+    );
+  const translate = (m: { injectionTarget: Element; text: string }) => {
+    const tr = document.createElement('div');
+    tr.className = 'kt-translation';
+    const words = tr.appendChild(document.createElement('span'));
+    words.dir = 'auto';
+    words.textContent = `EN ${m.text}`;
+    m.injectionTarget.appendChild(tr);
+  };
+  const rowsNow = () => [...document.querySelectorAll<HTMLElement>('.chat-item.danmaku-item')];
+  const start = (on: boolean) => {
+    document.body.innerHTML = bilibiliChat(['uno', 'hola amigos', 'tres', 'cuatro'].map((t, i) => messageRow(t, `user${i}`)).join(''));
+    list = boundList();
+    const kept = new KeptLines(true);
+    kept.setEnabled(on);
+    const obs = new ChatObserver(translate, () => false, kept);
+    obs.start();
+    return { obs, kept, rows: rowsNow() };
+  };
+  const takeOff = (...rows: Element[]) => {
+    const recs = rows.map((row) => {
+      const rec = { target: row.parentElement!, removedNodes: [row] as unknown as NodeList, previousSibling: row.previousSibling, nextSibling: row.nextSibling };
+      row.remove();
+      return rec;
+    });
+    fire(recs);
+  };
+  const blocks = () => [...document.querySelectorAll<HTMLElement>('.kt-kept')];
+
+  it('keeps a line taken off the page under the one before, with its author and its translation', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[1]!);
+    obs.stop();
+    expect(blocks()).toHaveLength(1);
+    const [b] = blocks();
+    expect(b?.closest('.chat-item.danmaku-item')).toBe(rows[0]);
+    expect(b?.querySelector('.kt-kept-mark')?.textContent).toBe('Deleted');
+    expect(b?.querySelector('.kt-kept-user')?.textContent).toBe('user1');
+    expect(b?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
+    expect(b?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+  });
+
+  it('names the author as the page shows it, masked too, so the line does not read as the words of the one above', () => {
+    const { obs } = start(true);
+    obs.stop();
+    document.body.innerHTML = bilibiliChat(['A*****', 'B*****', 'C*****'].map((u, i) => messageRow(`linea ${i}`, u)).join(''));
+    list = boundList();
+    obs.start();
+    takeOff(rowsNow()[1]!);
+    obs.stop();
+    expect(blocks().map((b) => b.querySelector('.kt-kept-user')?.textContent)).toEqual(['B*****']);
+  });
+
+  it('keeps every line taken off in one go, in the order they were said', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[2]!, rows[1]!);
+    obs.stop();
+    expect(blocks().map((b) => b.querySelector('.kt-kept-text')?.textContent)).toEqual(['hola amigos', 'tres']);
+  });
+
+  it('keeps nothing when the oldest lines leave the top, or the chat is cleared', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[0]!, rows[1]!);
+    expect(blocks()).toHaveLength(0);
+    takeOff(rows[2]!, rows[3]!);
+    obs.stop();
+    expect(blocks()).toHaveLength(0);
+  });
+
+  it('still keeps the lines on screen after translation was paused and resumed', () => {
+    const { obs, kept, rows } = start(true);
+    // What a pause does: the reader's choice off, nothing watched, everything forgotten.
+    obs.stop();
+    kept.setEnabled(false);
+    kept.setEnabled(true);
+    obs.start();
+    takeOff(rows[1]!);
+    obs.stop();
+    expect(blocks().map((b) => b.querySelector('.kt-kept-text')?.textContent)).toEqual(['hola amigos']);
+  });
+
+  it('off, keeps nothing', () => {
+    const { obs, rows } = start(false);
+    takeOff(rows[1]!);
+    obs.stop();
+    expect(blocks()).toHaveLength(0);
+  });
+});
+
 describe('a row with nothing to translate', () => {
   it('is told, a sticker sent alone included, so that a filter can hide it', () => {
     document.body.innerHTML = bilibiliChat(messageRow('hola', 'bob') + messageRow('', 'bob') + stickerRow('赞', 'bob'));
     const seen: string[] = [];
     const told: [Element, boolean][] = [];
-    const obs = new ChatObserver((m) => seen.push(m.text), () => false, (row, deleted) => void told.push([row, deleted]));
+    const obs = new ChatObserver((m) => seen.push(m.text), () => false, undefined, (row, deleted) => void told.push([row, deleted]));
     obs.start();
     const rows = document.querySelector('#chat-items')!;
     expect(told).toHaveLength(2);

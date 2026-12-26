@@ -277,4 +277,5 @@ export const fr: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prend aussi f1sh et fiiish. Une étoile à la fin prend tous les mots qui commencent pareil : viewbot*",
   "Not started on this channel": "Pas encore lancé sur cette chaîne",
   "Start": "Lancer",
+  "Keep messages deleted by a moderator": "Conserver les messages supprimés par un modérateur",
 };

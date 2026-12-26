@@ -277,4 +277,5 @@ export const hu: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Az f1sh és a fiiish alakot is megtalálja. A végére tett csillag minden ugyanígy kezdődő szót megtalál: viewbot*",
   "Not started on this channel": "Még nincs elindítva ezen a csatornán",
   "Start": "Indítás",
+  "Keep messages deleted by a moderator": "A moderátor által törölt üzenetek megtartása",
 };

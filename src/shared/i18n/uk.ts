@@ -277,4 +277,5 @@ export const uk: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Знаходить і f1sh, і fiiish. Зірочка в кінці знаходить усі слова з таким самим початком: viewbot*",
   "Not started on this channel": "Ще не запущено на цьому каналі",
   "Start": "Запустити",
+  "Keep messages deleted by a moderator": "Зберігати повідомлення, видалені модератором",
 };

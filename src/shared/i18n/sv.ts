@@ -462,4 +462,5 @@ export const sv: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Hittar även f1sh och fiiish. En stjärna i slutet hittar alla ord som börjar likadant: viewbot*",
   "Not started on this channel": "Inte startad på den här kanalen",
   "Start": "Starta",
+  "Keep messages deleted by a moderator": "Behåll meddelanden som en moderator har raderat",
 };

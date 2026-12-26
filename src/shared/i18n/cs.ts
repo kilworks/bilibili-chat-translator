@@ -312,4 +312,5 @@ export const cs: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Zachytí i f1sh a fiiish. Hvězdička na konci zachytí každé slovo se stejným začátkem: viewbot*",
   "Not started on this channel": "Na tomto kanálu zatím nespuštěno",
   "Start": "Spustit",
+  "Keep messages deleted by a moderator": "Ponechat zprávy smazané moderátorem",
 };

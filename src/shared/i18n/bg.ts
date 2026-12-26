@@ -277,4 +277,5 @@ export const bg: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Хваща и f1sh и fiiish. Звездичка в края хваща всяка дума със същото начало: viewbot*",
   "Not started on this channel": "Още не е стартирано в този канал",
   "Start": "Стартиране",
+  "Keep messages deleted by a moderator": "Запазване на съобщенията, изтрити от модератор",
 };

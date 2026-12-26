@@ -277,4 +277,5 @@ export const bn: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ও fiiish-ও ধরা পড়ে। শেষে তারা চিহ্ন দিলে একইভাবে শুরু হওয়া সব শব্দ ধরা পড়ে: viewbot*",
   "Not started on this channel": "এই চ্যানেলে এখনও শুরু হয়নি",
   "Start": "শুরু করুন",
+  "Keep messages deleted by a moderator": "মডারেটরের মুছে ফেলা বার্তা রাখুন",
 };

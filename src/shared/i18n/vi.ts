@@ -277,4 +277,5 @@ export const vi: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nhận ra cả f1sh và fiiish. Dấu sao ở cuối nhận ra mọi từ có phần đầu giống vậy: viewbot*",
   "Not started on this channel": "Chưa bắt đầu ở kênh này",
   "Start": "Bắt đầu",
+  "Keep messages deleted by a moderator": "Giữ tin nhắn bị người kiểm duyệt xóa",
 };

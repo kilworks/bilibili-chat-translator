@@ -2,7 +2,6 @@ import {
   buildSyntheticId,
   enclosingMessageRow,
   extractMessageText,
-  extractUsername,
   findAllRows,
   findChatContainer,
   findStickers,
@@ -10,10 +9,13 @@ import {
   isShown,
   matchesMessageRow,
   pickInjectionTarget,
+  shownUsername,
+  unmasked,
 } from './selectors';
 import { followBottom } from './followBottom';
 import { markSkipped, removeAllArtifacts } from './injector';
 import { DELETED_SELECTOR, TEXT_SELECTOR } from './platform';
+import { noteGone, type Gone, type KeptLines } from './kept';
 import { rootLogger } from '~/shared/logger';
 import { createMetrics } from '~/shared/metrics';
 
@@ -70,15 +72,24 @@ export class ChatObserver {
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
 
+  /** Deleted lines kept on screen, when the reader asked for it. */
+  private kept: KeptLines | undefined;
+
   /**
    * A row no message is handed on for: a deleted one, one without words, one read again unchanged, a sticker sent alone.
    * A filter may still hide it. True back, for one that has words: read it as a new message all the same.
    */
   private onUntold: ((row: Element, deleted: boolean) => boolean | void) | undefined;
 
-  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false, onUntold?: (row: Element, deleted: boolean) => boolean | void) {
+  constructor(
+    cb: Callback,
+    attachWhenHidden: () => boolean = () => false,
+    kept?: KeptLines,
+    onUntold?: (row: Element, deleted: boolean) => boolean | void,
+  ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
+    this.kept = kept;
     this.onUntold = onUntold;
   }
 
@@ -163,16 +174,24 @@ export class ChatObserver {
     // focus and animation fire constantly and would thrash the callback for no gain.
     this.listObserver = new MutationObserver((mutations) => {
       const candidates = new Set<Element>();
+      const gone: Gone = new Map();
+      const added = new Set<Element>();
       for (const mut of mutations) {
         // Only the words of a message: our own translation lives in the row too.
         if (mut.type === 'characterData' && !mut.target.parentElement?.closest(TEXT_SELECTOR)) continue;
         // A translation taken out by the site (the row drawn again)
         // leaves the stamp that hides the original behind: take it off.
-        if (mut.removedNodes?.length) dropStaleStamp(mut.target);
+        if (mut.removedNodes?.length) {
+          dropStaleStamp(mut.target);
+          // A line taken off the page from between two others was deleted: kept, when asked, under the one before.
+          if (this.kept?.enabled) noteGone(gone, mut);
+        }
         for (const node of mut.addedNodes) {
           if (!(node instanceof Element)) continue;
-          if (matchesMessageRow(node)) candidates.add(node);
-          else {
+          if (matchesMessageRow(node)) {
+            candidates.add(node);
+            added.add(node);
+          } else {
             for (const row of findAllRows(node)) candidates.add(row);
             this.tellStickers(node);
           }
@@ -195,6 +214,9 @@ export class ChatObserver {
         // The line was the first of another channel: the route change stopped or replaced this scan.
         if (this.attachment !== mine) return;
       }
+      // Last, once the batch is over: a line moved rather than removed, a chat emptied or the oldest
+      // lines trimmed from the top in the same batch keep nothing (keepGone checks).
+      if (gone.size) this.kept?.keepGone(gone, matchesMessageRow, pickInjectionTarget, added);
     });
     this.listObserver.observe(container, { childList: true, characterData: true, subtree: true });
 
@@ -239,7 +261,10 @@ export class ChatObserver {
     // Deleted by a moderator, a timeout or a ban: the translation goes too, and the row is
     // never translated again.
     if (isDeletedRow(row)) {
-      removeAllArtifacts(pickInjectionTarget(row));
+      const target = pickInjectionTarget(row);
+      // Kept, when asked, in the line itself, before the translation it shows is taken out.
+      this.kept?.keepHere(row, target, shownUsername(row));
+      removeAllArtifacts(target);
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
       this.onUntold?.(row, true);
       return;
@@ -248,6 +273,8 @@ export class ChatObserver {
     const text = extractMessageText(row);
     const prev = row.getAttribute(PROCESSED_MARK);
     if (!text) {
+      // The row now holds a message without words: what it kept belonged to the one before.
+      if (this.kept?.enabled) this.kept.forget(row, pickInjectionTarget(row));
       if (prev !== null) {
         this.clearLine(row);
         row.removeAttribute(PROCESSED_MARK);
@@ -260,7 +287,8 @@ export class ChatObserver {
       this.onUntold?.(row, false);
       return;
     }
-    const username = extractUsername(row) ?? '';
+    const shown = shownUsername(row) ?? '';
+    const username = unmasked(shown).toLowerCase();
     if (__KT_METRICS__ && !username) metrics.count('dom.row.noUsername');
     const id = buildSyntheticId(row, username, text);
 
@@ -268,15 +296,21 @@ export class ChatObserver {
     const mark = `${INSTANCE}:${id}`;
     // No mark is a row drawn in a new node, another mark a row that now holds another message:
     // both are delivered, even with a text seen before.
-    // Its emotes are not in the mark: one drawn after the words may be blocked. Hidden for one that
-    // is gone, the same words were never translated: they go as a new message.
-    if (prev === mark && this.onUntold?.(row, false) !== true) return;
+    if (prev === mark) {
+      // Read before a pause, which forgets every line: known again, or its deletion would keep nothing.
+      this.kept?.rememberAgain(row, text, shown);
+      // Its emotes are not in the mark: one drawn after the words may be blocked. Hidden for one that
+      // is gone, the same words were never translated: they go as a new message.
+      if (this.onUntold?.(row, false) !== true) return;
+    }
     if (prev !== null) this.clearLine(row);
     row.setAttribute(PROCESSED_MARK, mark);
+    const target = pickInjectionTarget(row);
+    this.kept?.remember(row, target, text, shown);
 
     this.cb({
       rowElement: row,
-      injectionTarget: pickInjectionTarget(row),
+      injectionTarget: target,
       id,
       text,
       usernameGuess: username || undefined,

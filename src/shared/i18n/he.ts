@@ -277,4 +277,5 @@ export const he: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "תופס גם f1sh ו-fiiish. כוכבית בסוף תופסת כל מילה שמתחילה אותו דבר: viewbot*",
   "Not started on this channel": "עדיין לא הופעל בערוץ הזה",
   "Start": "הפעלה",
+  "Keep messages deleted by a moderator": "השאר הודעות שנמחקו על ידי מודרטור",
 };

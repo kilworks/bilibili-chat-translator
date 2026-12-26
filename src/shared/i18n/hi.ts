@@ -277,4 +277,5 @@ export const hi: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh और fiiish भी पकड़ता है। अंत में तारा लगाने पर वैसे ही शुरू होने वाला हर शब्द पकड़ा जाता है: viewbot*",
   "Not started on this channel": "इस चैनल पर अभी शुरू नहीं हुआ है",
   "Start": "शुरू करें",
+  "Keep messages deleted by a moderator": "मॉडरेटर द्वारा हटाए गए संदेश रखें",
 };

@@ -173,9 +173,20 @@ export function nameForFilters(name: string): string {
  * on 2026-12-15); a masked name is no name, so it reads as ''.
  */
 export function extractDisplayName(row: Element): string | undefined {
+  const name = shownUsername(row);
+  return name === undefined ? undefined : unmasked(name);
+}
+
+/** `name` for the filters, or '' for a masked one: it names nobody in particular. */
+export function unmasked(name: string): string {
+  return name.includes('*') ? '' : name;
+}
+
+/** The author as the page shows it, mask included: a line kept after its deletion must not read as the words of the viewer above. */
+export function shownUsername(row: Element): string | undefined {
   for (const attr of USERNAME_ATTRS) {
     const name = row.getAttribute(attr)?.trim();
-    if (name) return name.includes('*') ? '' : nameForFilters(name);
+    if (name) return nameForFilters(name);
   }
   return undefined;
 }

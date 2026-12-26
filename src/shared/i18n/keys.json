@@ -275,5 +275,6 @@
   "Messages in these languages stay as they are. Everything else is translated.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*",
   "Not started on this channel",
-  "Start"
+  "Start",
+  "Keep messages deleted by a moderator"
 ]

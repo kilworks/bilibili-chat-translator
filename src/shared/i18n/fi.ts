@@ -277,4 +277,5 @@ export const fi: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Löytää myös sanat f1sh ja fiiish. Tähti lopussa löytää kaikki samoin alkavat sanat: viewbot*",
   "Not started on this channel": "Ei vielä käynnistetty tällä kanavalla",
   "Start": "Käynnistä",
+  "Keep messages deleted by a moderator": "Säilytä moderaattorin poistamat viestit",
 };

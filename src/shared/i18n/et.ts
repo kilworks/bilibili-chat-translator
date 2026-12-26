@@ -277,4 +277,5 @@ export const et: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Tabab ka f1sh ja fiiish. Tärn lõpus tabab kõik samamoodi algavad sõnad: viewbot*",
   "Not started on this channel": "Sellel kanalil veel käivitamata",
   "Start": "Käivita",
+  "Keep messages deleted by a moderator": "Säilita moderaatori kustutatud sõnumid",
 };

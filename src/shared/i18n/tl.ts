@@ -277,4 +277,5 @@ export const tl: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nahuhuli rin ang f1sh at fiiish. Sa bituin sa dulo, nahuhuli ang lahat ng salitang pareho ang simula: viewbot*",
   "Not started on this channel": "Hindi pa nasisimulan sa channel na ito",
   "Start": "Simulan",
+  "Keep messages deleted by a moderator": "Panatilihin ang mga mensaheng binura ng moderator",
 };

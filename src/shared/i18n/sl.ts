@@ -277,4 +277,5 @@ export const sl: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Najde tudi f1sh in fiiish. Zvezdica na koncu najde vse besede z enakim začetkom: viewbot*",
   "Not started on this channel": "Na tem kanalu še ni zagnano",
   "Start": "Zaženi",
+  "Keep messages deleted by a moderator": "Ohrani sporočila, ki jih je izbrisal moderator",
 };

@@ -277,4 +277,5 @@ export const ro: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prinde și f1sh și fiiish. Un asterisc la final prinde toate cuvintele care încep la fel: viewbot*",
   "Not started on this channel": "Încă nepornit pe acest canal",
   "Start": "Pornește",
+  "Keep messages deleted by a moderator": "Păstrează mesajele șterse de un moderator",
 };

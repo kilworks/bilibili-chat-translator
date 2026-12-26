@@ -277,4 +277,5 @@ export const nl: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Vindt ook f1sh en fiiish. Een sterretje aan het einde vindt elk woord dat hetzelfde begint: viewbot*",
   "Not started on this channel": "Nog niet gestart op dit kanaal",
   "Start": "Starten",
+  "Keep messages deleted by a moderator": "Berichten bewaren die een moderator heeft verwijderd",
 };

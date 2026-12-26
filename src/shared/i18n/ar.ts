@@ -277,4 +277,5 @@ export const ar: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "يشمل أيضًا f1sh وfiiish. والنجمة في النهاية تشمل كل كلمة تبدأ بالطريقة نفسها: viewbot*",
   "Not started on this channel": "لم تبدأ بعد في هذه القناة",
   "Start": "بدء",
+  "Keep messages deleted by a moderator": "الاحتفاظ بالرسائل التي حذفها مشرف",
 };

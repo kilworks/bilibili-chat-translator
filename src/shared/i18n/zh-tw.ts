@@ -306,4 +306,5 @@ export const zh_tw: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在內。在結尾加上星號，開頭相同的字詞全部算在內：viewbot*",
   "Not started on this channel": "此頻道尚未開始",
   "Start": "開始",
+  "Keep messages deleted by a moderator": "保留版主刪除的訊息",
 };

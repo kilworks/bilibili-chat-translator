@@ -277,4 +277,5 @@ export const ta: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh, fiiish ஆகியவற்றையும் கண்டறியும். இறுதியில் நட்சத்திரக் குறி இட்டால் அதேபோல் தொடங்கும் எல்லாச் சொற்களையும் கண்டறியும்: viewbot*",
   "Not started on this channel": "இந்தச் சேனலில் இன்னும் தொடங்கப்படவில்லை",
   "Start": "தொடங்கவும்",
+  "Keep messages deleted by a moderator": "மாடரேட்டர் நீக்கிய செய்திகளை வைத்திரு",
 };

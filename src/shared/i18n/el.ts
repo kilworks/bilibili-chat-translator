@@ -277,4 +277,5 @@ export const el: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Πιάνει και τα f1sh και fiiish. Ένας αστερίσκος στο τέλος πιάνει κάθε λέξη που αρχίζει το ίδιο: viewbot*",
   "Not started on this channel": "Δεν έχει ξεκινήσει σε αυτό το κανάλι",
   "Start": "Έναρξη",
+  "Keep messages deleted by a moderator": "Διατήρηση μηνυμάτων που διέγραψε συντονιστής",
 };

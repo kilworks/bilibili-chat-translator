@@ -54,6 +54,8 @@ The settings also say it was not tested.
   tabs translating, no reload
 - **Start on demand**: an option leaves every new room untranslated until you switch it on from the chat bar or the
   toolbar popup
+- **Keep messages deleted by a moderator** (off by default, in Display): the line stays readable, marked "Deleted", with
+  its words and their translation
 - **Chrome, Brave, Edge and Firefox**
 
 | Chat, translated as it scrolls | The toolbar popup |
@@ -156,8 +158,9 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
 
 - **Providers**: engine order, your DeepL key, the MyMemory contact email, a Lingva server, and the mode: cloud first (the
   default), on-device first, or on-device only (the compose preview is then off, it only knows the cloud engines)
-- **Display**: target language, display style, original text and language badge, text size, line spacing, typeface, accent
-  colour, chat theme, the compose preview (with its "not tested" note), and whether rooms start on their own or on demand
+- **Display**: target language, display style, original text and language badge, keeping messages deleted by a
+  moderator (off by default), text size, line spacing, typeface, accent colour, chat theme, the compose preview (with
+  its "not tested" note), and whether rooms start on their own or on demand
 - **Filters**: bots, the languages you already read, users and a switch to hide their messages, rooms, blocked words,
   source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-room rate limit, backup and restore (the file never
@@ -187,8 +190,14 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
   translated until `ROW_SELECTOR` leaves it out.
 - Messages that reply to another viewer, and emoji inside a message, did not show up in 16 minutes of the busiest room, so
   their shape is not known yet.
-- No deletion mark was seen on Bilibili: if a message is removed from the list, its translation goes with the row, but a
-  message only marked as deleted would keep it.
+- No deletion mark was seen on Bilibili: if a message is removed from the list, its translation goes with the row, unless
+  "Keep messages deleted by a moderator" is on. A message only marked as deleted would keep its translation.
+- "Keep messages deleted by a moderator" keeps only lines read while the option was on, or on screen when it was
+  turned on. A line Bilibili takes off the page is kept under the message before, past any gift or sticker between them,
+  with its author's name as the page shows it (masked when you are signed out). Nothing is kept for the oldest lines
+  trimmed from the top, or for a cleared chat. A kept line goes when the line it hangs under leaves the page, or when
+  you go to another live. Turning the option or the translation off removes every kept line. No real deletion was seen
+  on Bilibili yet: this is checked on copies of its page only.
 
 ## FAQ
 

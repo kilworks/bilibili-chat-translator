@@ -277,4 +277,5 @@ export const lt: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Randa ir f1sh bei fiiish. Žvaigždutė gale randa visus taip pat prasidedančius žodžius: viewbot*",
   "Not started on this channel": "Šiame kanale dar nepaleista",
   "Start": "Paleisti",
+  "Keep messages deleted by a moderator": "Išsaugoti moderatoriaus ištrintus pranešimus",
 };

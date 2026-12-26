@@ -277,4 +277,5 @@ export const ms: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Turut mengesan f1sh dan fiiish. Tanda bintang di hujung mengesan semua perkataan yang bermula sama: viewbot*",
   "Not started on this channel": "Belum dimulakan pada saluran ini",
   "Start": "Mulakan",
+  "Keep messages deleted by a moderator": "Simpan mesej yang dipadam oleh moderator",
 };

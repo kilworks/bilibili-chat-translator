@@ -277,4 +277,5 @@ export const tr: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ve fiiish gibi yazımları da yakalar. Sondaki yıldız, aynı şekilde başlayan her kelimeyi yakalar: viewbot*",
   "Not started on this channel": "Bu kanalda henüz başlatılmadı",
   "Start": "Başlat",
+  "Keep messages deleted by a moderator": "Moderatörün sildiği mesajları sakla",
 };

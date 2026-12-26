@@ -306,4 +306,5 @@ export const yue: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 同 fiiish 都會計埋。喺尾加星號，開頭一樣嘅字全部都計：viewbot*",
   "Not started on this channel": "呢個頻道仲未開始",
   "Start": "開始",
+  "Keep messages deleted by a moderator": "保留版主刪除的訊息",
 };

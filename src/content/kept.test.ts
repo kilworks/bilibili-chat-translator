@@ -142,7 +142,7 @@ describe('a line taken off the page', () => {
     for (const row of rows) {
       const rec = { removedNodes: [row], previousSibling: row.previousSibling, nextSibling: row.nextSibling };
       row.remove();
-      noteGone(gone, rec as unknown as MutationRecord, isRow);
+      noteGone(gone, rec as unknown as MutationRecord);
     }
     return () => k.keepGone(gone, isRow, targetOf);
   };
@@ -163,6 +163,62 @@ describe('a line taken off the page', () => {
     expect(block?.querySelector('.kt-kept-user')?.textContent).toBe('u1');
     expect(block?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
     expect(block?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+  });
+
+  /** A gift or a notice of the site, right before `row`. */
+  const notice = (row: Element): Element => {
+    const el = document.createElement('div');
+    row.before(el);
+    return el;
+  };
+
+  it('goes under the message before, past the gifts and notices between them', () => {
+    const { k, rows, targets } = chat('primero', 'hola amigos', 'tercero');
+    notice(rows[1]!);
+    notice(rows[1]!);
+    batch(k, rows[1]!)();
+    expect(words(targets[0]!)).toEqual(['hola amigos']);
+  });
+
+  it('is kept, in the order said, when the gift or notice above it leaves in the same batch', () => {
+    for (const pick of [[0, 1, 2], [2, 1, 0], [1, 2, 0]]) {
+      document.body.innerHTML = '';
+      const { k, rows, targets } = chat('uno', 'dos', 'tres', 'cuatro');
+      const between = notice(rows[2]!);
+      const off = [rows[1]!, between, rows[2]!];
+      batch(k, ...pick.map((n) => off[n]!))();
+      expect(words(targets[0]!), pick.join()).toEqual(['dos', 'tres']);
+    }
+  });
+
+  it('is not a deletion when the oldest lines leave the top with the gifts and notices among them', () => {
+    for (const pick of [[0, 1, 2, 3], [3, 2, 1, 0], [3, 1, 2, 0]]) {
+      document.body.innerHTML = '';
+      const { k, rows } = chat('uno', 'dos', 'tres');
+      const off = [notice(rows[0]!), rows[0]!, notice(rows[1]!), rows[1]!];
+      batch(k, ...pick.map((n) => off[n]!))();
+      expect(kept(document.body), pick.join()).toHaveLength(0);
+    }
+  });
+
+  it('is not a deletion when only gifts and notices are left above it', () => {
+    for (const pick of [[0], [0, 1], [1, 0]]) {
+      document.body.innerHTML = '';
+      const { k, rows } = chat('uno', 'dos', 'tres');
+      notice(rows[0]!);
+      notice(rows[1]!);
+      batch(k, ...pick.map((n) => rows[n]!))();
+      expect(kept(document.body), pick.join()).toHaveLength(0);
+    }
+  });
+
+  it('goes under a line that can be seen, past the gifts and notices around a hidden one', () => {
+    const { k, rows, targets } = chat('uno', 'spoiler', 'tres', 'cuatro');
+    notice(rows[1]!);
+    notice(rows[2]!);
+    (rows[1] as HTMLElement).style.display = 'none';
+    batch(k, rows[2]!)();
+    expect(words(targets[0]!)).toEqual(['tres']);
   });
 
   it('takes a translation that comes after it left', () => {
@@ -260,7 +316,7 @@ describe('a line taken off the page', () => {
       const gone: Gone = new Map();
       const rec = { removedNodes: [rows[1]!], previousSibling: rows[1]!.previousSibling, nextSibling: rows[1]!.nextSibling };
       rows[1]!.remove();
-      noteGone(gone, rec as unknown as MutationRecord, isRow);
+      noteGone(gone, rec as unknown as MutationRecord);
       k.keepGone(gone, isRow, targetOf, new Set([again.row]));
       expect(kept(document.body), where).toHaveLength(0);
     }
@@ -277,7 +333,7 @@ describe('a line taken off the page', () => {
     for (const row of [rows[1]!, rows[2]!]) {
       const rec = { removedNodes: [row], previousSibling: row.previousSibling, nextSibling: row.nextSibling };
       row.remove();
-      noteGone(gone, rec as unknown as MutationRecord, isRow);
+      noteGone(gone, rec as unknown as MutationRecord);
     }
     k.keepGone(gone, isRow, targetOf, new Set(again.map((l) => l.row)));
     expect(kept(document.body)).toHaveLength(0);
@@ -290,7 +346,7 @@ describe('a line taken off the page', () => {
     const gone: Gone = new Map();
     const rec = { removedNodes: [rows[1]], previousSibling: rows[0], nextSibling: rows[2] };
     rows[1]!.remove();
-    noteGone(gone, rec as unknown as MutationRecord, isRow);
+    noteGone(gone, rec as unknown as MutationRecord);
     k.keepGone(gone, isRow, targetOf, new Set([again.row]));
     expect(words(targets[0]!)).toEqual(['dos']);
   });

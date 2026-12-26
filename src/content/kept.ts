@@ -12,7 +12,7 @@
  * - the line is marked or emptied where it stands: the block goes into that
  *   line (`keepHere`);
  * - the line is taken off the page: the block, with the author's name, goes
- *   under the previous line still there (`keepGone`). A line taken from the top
+ *   under the previous message still there, past a gift or a notice (`keepGone`). A line taken from the top
  *   of the list (the site trimming its oldest lines), from its bottom (a list
  *   that only draws what is in view, unless `newestLast`) or from a list left
  *   empty (chat cleared) keeps nothing: it has no line left on one of its sides.
@@ -127,10 +127,12 @@ export class KeptLines {
       // The one before goes first, so that a ban reads in the order it was said.
       const before = at.prev && gone.get(at.prev as Element);
       if (before) keep(at.prev as Element, before);
-      if (row.isConnected) return;
-      const prev = stillThere(at, 'prev', gone);
+      if (!isRow(row) || row.isConnected) return;
+      let prev = stillThere(at, 'prev', gone);
+      // A gift or a notice between two messages is no message: the one above it takes the block.
+      while (prev && !isRow(prev)) prev = prev.previousElementSibling;
       const next = stillThere(at, 'next', gone);
-      if (!prev || !isRow(prev)) return;
+      if (!prev) return;
       if (!this.newestLast && (!next || !isRow(next))) return;
       const line = this.lines.get(row);
       const again = line && this.sameLine(line, prev, next, added);
@@ -161,7 +163,7 @@ export class KeptLines {
 /** `row`, or the nearest line no filter hides, above it first: a block under a hidden line could not be seen. */
 function shownNear(row: Element, isRow: (el: Element) => boolean): Element {
   for (const side of ['previousElementSibling', 'nextElementSibling'] as const) {
-    for (let el: Element | null = row; el && isRow(el); el = el[side]) if (!hidden(el)) return el;
+    for (let el: Element | null = row; el; el = el[side]) if (isRow(el) && !hidden(el)) return el;
   }
   return row;
 }
@@ -179,13 +181,13 @@ interface Neighbours {
   next: Node | null;
 }
 
-/** The rows taken off in one batch of changes, each with what it sat between. */
+/** What was taken off in one batch of changes, rows, gifts and notices alike, each with what it sat between. */
 export type Gone = Map<Element, Neighbours>;
 
-/** Writes down the rows a change took off the page, for `keepGone` once the batch is over. */
-export function noteGone(gone: Gone, rec: MutationRecord, isRow: (el: Element) => boolean): void {
+/** Writes down what a change took off the page, for `keepGone` once the batch is over: it draws the rows, the rest only says what stood beside them. */
+export function noteGone(gone: Gone, rec: MutationRecord): void {
   for (const node of rec.removedNodes) {
-    if (node instanceof Element && isRow(node)) gone.set(node, { prev: rec.previousSibling, next: rec.nextSibling });
+    if (node instanceof Element) gone.set(node, { prev: rec.previousSibling, next: rec.nextSibling });
   }
 }
 
