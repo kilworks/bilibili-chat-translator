@@ -211,7 +211,9 @@ allowlist, the line is left as it is.
 
 **A line in a language I already read was still translated.** The extension leaves a line before translating it only when it
 is sure of the language, and otherwise follows the service's answer. With "on-device only" no service answers, so a line
-whose language is only guessed is still translated.
+whose language is only guessed is still translated. With Chinese among the languages you read, short lines whose characters
+Japanese also uses (`加油`) are translated at first: the service mixes the two languages up on such lines, so its answer
+counts only once about thirty lines of the room were surely Chinese.
 
 **The chat bar says "Not translated here".** Your room lists leave this room out. The popup has a button to Filters.
 
