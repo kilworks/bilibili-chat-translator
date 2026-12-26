@@ -253,13 +253,17 @@ live: it adds made-up rows the extension reads like real ones.
 
 ### Files shared with the sister extensions
 
-The 326 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
-language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the two
-(also on every pull request, `.github/workflows/sister.yml`):
+The 346 files listed in [sister.txt](sister.txt) are meant to be the same byte for byte in Twitch Chat Translator: engines,
+cache, language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the
+two (also on every pull request, `.github/workflows/sister.yml`):
 
 ```bash
 node scripts/sister.mjs check ../twitch-chat-translator
 ```
+
+It names 51 files today. 47 hold the button that reports a bad translation, or its texts, which this extension does not have.
+The engine card says "nothing sent online", true here only, since the compose preview is off in that mode. One test reads
+emoji drawn as images. The last one waits for the option that keeps deleted messages.
 
 What belongs to Bilibili alone: the platform layer, the chat script that drives it, the message box writer
 (`src/background/bilibiliWrite.ts`), the colours, the interface texts and the tools above.

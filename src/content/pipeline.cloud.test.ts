@@ -360,14 +360,6 @@ describe('TranslationPipeline, waiting on the worker', () => {
     expect(showLoading).not.toHaveBeenCalled();
   });
 
-  it('takes the old waiting mark off a row whose new message only waits to be hovered', async () => {
-    const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, displayStyle: 'hover' });
-    const m = line(207);
-    m.injectionTarget.insertAdjacentHTML('beforeend', '<span class="kt-loading"></span>');
-    await p.onDomMessage(m);
-    expect(m.injectionTarget.querySelector('.kt-loading')).toBeNull();
-  });
-
   // The success path looked for the message elsewhere; the failure paths wrote on
   // whatever the row held by then, up to 20 s later: a red error with the other
   // line's retry on it, or its translation wiped.
@@ -405,6 +397,14 @@ describe('TranslationPipeline, waiting on the worker', () => {
     answers[0]!({ type: 'translate.result', payload: { ok: false, error: { code: 'no_provider', message: 'x' } } });
     await vi.advanceTimersByTimeAsync(10);
     expect(m.injectionTarget.querySelector('.kt-loading')).not.toBeNull();
+  });
+
+  it('takes the old waiting mark off a row whose new message only waits to be hovered', async () => {
+    const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, displayStyle: 'hover' });
+    const m = line(207);
+    m.injectionTarget.insertAdjacentHTML('beforeend', '<span class="kt-loading"></span>');
+    await p.onDomMessage(m);
+    expect(m.injectionTarget.querySelector('.kt-loading')).toBeNull();
   });
 
   it('shows the placeholder once an answer is slow to come', async () => {
