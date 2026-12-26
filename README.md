@@ -39,6 +39,8 @@ The settings also say it was not tested.
 - **The extension speaks them too**: settings, popup and chat bar in all 43, picked from a menu with flags
 - **Only what viewers say**: gifts, stickers sent on their own and the room rules, which Bilibili draws among the messages,
   are never sent to an engine
+- **Names and links stay as typed**: an @name or a link comes back in its place in the sentence, and so does the name of
+  someone who already wrote in the room, unless it is also an ordinary word. The engines never see them
 - **Free out of the box** with Google Translate. Add your own free DeepL key for better European languages;
   MyMemory takes over when an engine fails or gives no answer within 8 seconds (and you can point Lingva at your own
   `https://` server)
@@ -103,7 +105,7 @@ Measured signed out on 2026-12-15, in rooms taken from Bilibili's most watched l
 | A message | `.chat-item.danmaku-item`, except a sticker sent on its own (`.chat-emoticon`) |
 | Its text | `.danmaku-item-right`; the fan medal and the name sit before it, in `.danmaku-item-left` |
 | Its author | the row's `data-uname`. Signed out, Bilibili masks every name (`n***`, 56 of 56): a masked name is read as no name |
-| Bilibili's own lines | gifts (`.gift-item`), stickers sent alone and the room rules (`.convention-msg`) carry their own classes and are never read. A sticker is only hidden with its author's messages, when you ask for that |
+| Bilibili's own lines | gifts (`.gift-item`), stickers sent alone and the room rules (`.convention-msg`) carry their own classes and are never read. A sticker is only hidden when you ask for it: with its author's messages, or for its name among the blocked words |
 | Where the translation goes | the end of the row, after the words, so "same line" and "in place" stay on the author's line |
 | The room | the number in the address (`/blanc/<room>` too, the frame event pages use). Its language is taken as Chinese, which settles lines written only with Han characters |
 | The message box | a sign-in notice where the box goes when signed out; signed in it is expected to be a text area, never seen: see [How it works](#how-it-works) |

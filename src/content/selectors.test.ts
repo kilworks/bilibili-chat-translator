@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  extractDisplayName,
   extractEmoteNames,
   extractMessageText,
   extractUsername,
@@ -216,5 +217,14 @@ describe('extractEmoteNames', () => {
   it('names a sticker sent alone', () => {
     document.body.innerHTML = bilibiliChat(stickerRow('比心'));
     expect(extractEmoteNames(findStickers(document.body)[0]!)).toEqual(['比心']);
+  });
+});
+
+describe('extractDisplayName', () => {
+  it('reads the author with their capitals, and nothing of a masked one', () => {
+    const row = mount(bilibiliChat(messageRow('你好', 'BlueMoon')));
+    expect(extractDisplayName(row)).toBe('BlueMoon');
+    expect(extractUsername(row)).toBe('bluemoon');
+    expect(extractDisplayName(mount(bilibiliChat(messageRow('你好', 'B***'))))).toBe('');
   });
 });

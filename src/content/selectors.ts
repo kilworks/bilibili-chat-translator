@@ -163,12 +163,17 @@ export function extractEmoteNames(row: Element): string[] {
  * whose text would come with it. Bilibili masks names for anonymous viewers (`n***`, 56 of 56
  * on 2026-12-15); a masked name is no name, so it reads as ''.
  */
-export function extractUsername(row: Element): string | undefined {
+export function extractDisplayName(row: Element): string | undefined {
   for (const attr of USERNAME_ATTRS) {
     const name = row.getAttribute(attr)?.trim();
-    if (name) return name.includes('*') ? '' : name.toLowerCase();
+    if (name) return name.includes('*') ? '' : name;
   }
   return undefined;
+}
+
+/** The author, lowercased: how names are compared. */
+export function extractUsername(row: Element): string | undefined {
+  return extractDisplayName(row)?.toLowerCase();
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */

@@ -75,7 +75,10 @@ interface Marker {
   plain: string;
 }
 
-export function parseChatContent(content: string): ParsedContent {
+/** Words of the line to keep as typed (keptWords.ts), marked like links. */
+export type KeepWords = (text: string, links: readonly string[]) => { text: string; links: string[] };
+
+export function parseChatContent(content: string, keep?: KeepWords): ParsedContent {
   const markers: Marker[] = [];
 
   for (const match of content.matchAll(EMOTE_RE)) {
@@ -165,7 +168,10 @@ export function parseChatContent(content: string): ParsedContent {
     // Nothing added around a mark: what touches the link touches it in the translation too.
     return linkMark(links.indexOf(as));
   });
-  return { plain, realText, linked: links.length > 0 ? words.join('').replace(/\s+/g, ' ').trim() : realText, links, mentions: [...mentions.values()], tokens };
+  const joined = words.join('').replace(/\s+/g, ' ').trim();
+  const kept = keep?.(joined, links);
+  const all = kept && kept.links.length > links.length ? kept : { text: links.length > 0 ? joined : realText, links };
+  return { plain, realText, linked: all.text, links: all.links, mentions: [...mentions.values()], tokens };
 }
 
 /**
