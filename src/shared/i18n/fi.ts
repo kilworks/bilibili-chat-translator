@@ -182,7 +182,7 @@ export const fi: Record<string, string> = {
   'Only here': 'Vain täällä',
   'Never here': 'Ei koskaan täällä',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Ei vielä avainta, joten DeepL ohitetaan ja ketju jatkaa eteenpäin.',
-  'used this month': 'käytetty tässä kuussa',
+  "characters used": "käytetyt merkit",
   'messages translated': 'käännettyä viestiä',
   'served from cache': 'haettu välimuistista',
   'sent to a provider': 'lähetetty palvelulle',
