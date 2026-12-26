@@ -27,13 +27,13 @@ function roomFromAddress(entry: string): string {
 }
 
 /**
- * Names (channels, users, bots): a channel is the number in its address, so space, comma and
- * line break all separate; "@" pasted from chat is dropped; a pasted address leaves its number;
- * case folded.
+ * Names (channels, users, bots): a channel is the number in its address, so space, line break and
+ * the comma of any keyboard all separate; "@" pasted from chat is dropped; a pasted address leaves
+ * its number; case folded.
  */
 export function toNames(v: string): string[] {
   return v
-    .split(/[\s,]+/)
+    .split(/[\s,，、،]+/)
     .map((s) => roomFromAddress(s).replace(/^@/, '').toLowerCase())
     .filter(Boolean);
 }

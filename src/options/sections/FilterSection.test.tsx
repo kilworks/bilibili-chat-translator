@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { render } from 'preact';
-import { FilterSection } from './FilterSection';
+import { FilterSection, toNames } from './FilterSection';
 import { defaultSettings } from '~/shared/settings';
 import { LANGUAGES } from '~/shared/languages';
 
@@ -284,6 +284,14 @@ describe('a pasted address', () => {
       ta.dispatchEvent(new Event('blur'));
       expect(patch).toEqual({ [key]: ['9101', '9102', '9103'] });
     }
+  });
+});
+
+// Whichever comma the keyboard types: glued together, two addresses read as one and the first was lost.
+describe('names on one line', () => {
+  it.each([',', '，', '、', '،'])('are cut at "%s"', (comma) => {
+    expect(toNames(`live.bilibili.com/9101${comma}https://live.bilibili.com/9102`)).toEqual(['9101', '9102']);
+    expect(toNames(`小明_01${comma}@小红-2${comma}`)).toEqual(['小明_01', '小红-2']);
   });
 });
 
