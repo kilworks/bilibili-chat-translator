@@ -193,6 +193,12 @@ describe('maskProtected / unmaskProtected', () => {
     const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
     expect(tokens).toEqual(["https://example.com/wiki/Don't_Panic", 'https://example.com/a_(b)']);
   });
+  // Cut at the wide "！", the end of the address went to the engine.
+  it('keeps an address that starts with www up to the space, as one with https', () => {
+    for (const link of ['www.example.com/wiki/けいおん！の曲', "www.example.com/wiki/Don't_Panic", 'https://example.com/wiki/けいおん！の曲']) {
+      expect(maskProtected(`${link} 見て`).tokens, link).toEqual([link]);
+    }
+  });
   it('leaves the question mark of an Arabic sentence to the engine', () => {
     const { masked, tokens } = maskProtected('هل رأيت discord.gg/abc؟');
     expect(tokens).toEqual(['discord.gg/abc']);
@@ -254,10 +260,10 @@ describe('maskProtected / unmaskProtected', () => {
   });
   // Its end, "-99", went to the engine as words.
   it('keeps a name with a hyphen whole', () => {
-    expect(maskProtected('no vas a ganar @Bob-99 hoy, @-Bob- @a--b.c y gracias@Ana-99').tokens).toEqual(['@Bob-99', '@-Bob-', '@a--b.c', '@Ana-99']);
+    expect(maskProtected('no vas a ganar @Bob-99 hoy, @-Bob- @a-b.c y gracias@Ana-99').tokens).toEqual(['@Bob-99', '@-Bob-', '@a-b.c', '@Ana-99']);
     expect(maskProtected('hola@bob-99 que tal, @bob-99@al').tokens).toEqual(['hola@bob-99', '@bob-99', '@al']);
     expect(through('no vas a ganar @Bob-99 hoy amigo', (a) => `you will not win ${a} today`)).toBe('you will not win @Bob-99 today');
-    expect(maskProtected('hola @bob - que tal, amig@s-2').tokens).toEqual(['@bob']);
+    expect(maskProtected('hola @bob - que tal, amig@s-2, @ana--gracias').tokens).toEqual(['@bob', '@ana']);
   });
   it('is a no-op when there is nothing to protect', () => {
     const { masked, tokens } = maskProtected('bonjour tout le monde');

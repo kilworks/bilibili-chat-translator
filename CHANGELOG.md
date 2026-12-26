@@ -17,8 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A Chinese or Japanese sentence right behind an address that starts with https or www is translated: in "https://example.com/a，太好笑了", everything up to the next space was taken for the address. Wide punctuation such as "，" "。" "！" now ends it, unless the address already has a "?" or a "#", or a "/", "?", "&", "=" or "#" follows before the next space or the next https: then it stays whole, and nothing of it is sent. A title in a pair of wide brackets, such as "C（言語）", stays in the address too.
+- In the writing preview, an address that starts with www is kept up to the next space, as one with https is.
 - A name that holds a "-" ("@Bob-99") stays whole, in the chat and in the writing preview. It was cut there, and "-99" went to the translation service as words.
-- A Chinese or Japanese sentence right behind an https address is translated: in "https://b23.tv/abc，太好笑了", everything up to the next space was taken for the address. Wide punctuation such as "，" "。" "！" now ends it; a title in wide brackets inside an address, such as "C（言語）", stays whole.
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 - With "Translate a channel only after I switch it on in the bar", the popup said "Paused on this channel" about a channel you had simply not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
 - On a page where the chat lives in an embedded room (event pages), the popup's Start button did nothing and the popup never knew the channel was waiting: it only spoke to the page itself. It now reaches the frame that shows the chat.

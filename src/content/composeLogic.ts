@@ -30,18 +30,18 @@ export type ComposeAction =
   | 'skip-unchanged';
 
 // Links and @handles the translator must leave untouched in YOUR outgoing message. A link typed
-// without https is one where the chat reads one (LINK_RE). With it, it runs to the next space, as it
+// without https or www. is one where the chat reads one (LINK_RE). With them, it runs to the next space, as it
 // always did here: the chat's rule ends "https://example.com/wiki/Don't_Panic" at the apostrophe.
-const TYPED_LINK_RE = new RegExp(String.raw`https?://\S+|${LINK_RE.source}`, 'giu');
+const TYPED_LINK_RE = new RegExp(String.raw`(?:https?://|\bwww\.)\S+|${LINK_RE.source}`, 'giu');
 // A name does not start inside a word, as in the chat (emoteParser.ts MENTION_RE): "amig@s" is one word.
 // Unless a space was forgotten: before what can be nothing else ("gracias@some_user"), or behind another name.
 // "hola@bob" may be either, like "c@sino": the whole word stays as typed, and no name reaches an engine.
-// A Bilibili name may hold a "-", at its ends too: "@Bob-99" is one name.
+// A Bilibili name may hold a "-", at its ends too: "@Bob-99" is one name. Two of them are a dash.
 const IN_WORD = String.raw`[\p{Script=Latin}\p{M}\p{N}_+%-]`;
 const NAME_RE = new RegExp(
   [
-    String.raw`(?:(?<!${IN_WORD})|(?=@(?:[A-Z]\w*[a-z]|[\dA-Z_]*[a-z]\w*[\dA-Z_]))|(?<=@[\w.-]+))@-*\w+(?:(?:\.|-+)\w+)*(?:-+(?!\S))?`,
-    String.raw`(?<!${IN_WORD})${IN_WORD}+@(?:[a-z]{2,}|[A-Z]{2,})(?:-+\w+)*(?!\w)`,
+    String.raw`(?:(?<!${IN_WORD})|(?=@(?:[A-Z]\w*[a-z]|[\dA-Z_]*[a-z]\w*[\dA-Z_]))|(?<=@[\w.-]+))@-*\w+(?:[.-]\w+)*(?:-+(?!\S))?`,
+    String.raw`(?<!${IN_WORD})${IN_WORD}+@(?:[a-z]{2,}|[A-Z]{2,})(?:-\w+)*(?!\w)`,
   ].join('|'),
   'gu',
 );
