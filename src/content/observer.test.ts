@@ -358,7 +358,7 @@ describe('a row with nothing to translate', () => {
     document.body.innerHTML = bilibiliChat(messageRow('hola', 'bob') + messageRow('', 'bob') + stickerRow('赞', 'bob'));
     const seen: string[] = [];
     const told: [Element, boolean][] = [];
-    const obs = new ChatObserver((m) => seen.push(m.text), () => false, (row, deleted) => told.push([row, deleted]));
+    const obs = new ChatObserver((m) => seen.push(m.text), () => false, (row, deleted) => void told.push([row, deleted]));
     obs.start();
     const rows = document.querySelector('#chat-items')!;
     expect(told).toHaveLength(2);

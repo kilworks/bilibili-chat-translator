@@ -240,7 +240,7 @@ async function main(): Promise<void> {
       isBot: false,
     }).catch((e: unknown) => log.warn('line failed', e));
   }, () => !settings.pauseWhenHidden, (row, deleted) => {
-    if (!estOrphelin()) pipeline.onWordlessRow(row, deleted);
+    return !estOrphelin() && pipeline.onWordlessRow(row, deleted);
   });
 
   /** The pipeline hides and shows the rows by itself when the settings change. Stickers sent alone are not among them. */
@@ -509,6 +509,14 @@ async function main(): Promise<void> {
    * to reach the same verdict.
    */
   function retryUntranslated(root: ParentNode, why: string): void {
+    const retried = forgetUntranslated(root);
+    if (retried === 0) return;
+    log.debug(`${why}: retrying ${retried} untranslated rows`);
+    readAgain();
+  }
+
+  /** Unmarks those rows, so that the next scan reads them; how many. */
+  function forgetUntranslated(root: ParentNode): number {
     let retried = 0;
     for (const row of root.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) {
       if (row.style.display === 'none') continue;
@@ -517,8 +525,11 @@ async function main(): Promise<void> {
       row.removeAttribute('data-kt-id');
       retried++;
     }
-    if (retried === 0) return;
-    log.debug(`${why}: retrying ${retried} untranslated rows`);
+    return retried;
+  }
+
+  /** One scan of the rows on screen. */
+  function readAgain(): void {
     observer.reset();
     // A row read by the reset can be the first of a paused live: it stopped the observer, which stays so.
     if (vueLocale().enabled) observer.start();
@@ -543,19 +554,17 @@ async function main(): Promise<void> {
         }
         return;
       }
-      if (stoppedWhileHidden) {
-        stoppedWhileHidden = false;
-        // Whatever the settings say now: it was this handler that stopped it.
-        if (vueLocale().enabled) {
-          // Started already when a setting changed meanwhile, and polling: it reads the lines now.
-          observer.reset();
-          // The reset may have met the first line of a paused room, which stops the observer.
-          if (vueLocale().enabled) observer.start();
-          pipeline.reapplyBlocked();
-        }
+      const stopped = stoppedWhileHidden;
+      stoppedWhileHidden = false;
+      // Unmarked before the one scan below: a line that scan reads is still waiting for its answer,
+      // so a retry after it took the same line for one left alone and read it a second time.
+      const retried = vueLocale().enabled && settings.pauseWhenHidden ? forgetUntranslated(document) : 0;
+      // Whatever the settings say now: it was this handler that stopped it.
+      // Started already when a setting changed meanwhile, and polling: it reads the lines now.
+      if ((stopped && vueLocale().enabled) || retried > 0) {
+        if (retried > 0) log.debug(`tab visible again: retrying ${retried} untranslated rows`);
+        readAgain();
       }
-      if (!vueLocale().enabled || !settings.pauseWhenHidden) return;
-      retryUntranslated(document, 'tab visible again');
     },
     { signal: life.signal },
   );

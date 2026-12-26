@@ -68,6 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options say what three settings really do. Saving DeepL depends on the language you translate into, not on the one of the chat. Lines clearly in your language are skipped even with "Skip messages already in target language" off. Where the browser cannot translate on your computer, "On-device only" says that the chat is not translated.
 - An @name inside a sentence stays in its place in the translation. "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid". The translation service still never sees the name, and names that open a message stay in front.
 - The numbers under your DeepL key are the ones of that key: another key, or a refused one, kept showing those of the first. They no longer say "this month", since the free plan gives its characters once.
+- Coming back to a hidden tab asks once, not twice, for the lines that came in meanwhile. A message hidden for a picture in it is translated once the picture is gone.
 
 ### Added
 

@@ -70,10 +70,13 @@ export class ChatObserver {
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
 
-  /** A row no message is handed on for: a deleted one, one without words, one read again unchanged, a sticker sent alone. A filter may still hide it. */
-  private onUntold: ((row: Element, deleted: boolean) => void) | undefined;
+  /**
+   * A row no message is handed on for: a deleted one, one without words, one read again unchanged, a sticker sent alone.
+   * A filter may still hide it. True back, for one that has words: read it as a new message all the same.
+   */
+  private onUntold: ((row: Element, deleted: boolean) => boolean | void) | undefined;
 
-  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false, onUntold?: (row: Element, deleted: boolean) => void) {
+  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false, onUntold?: (row: Element, deleted: boolean) => boolean | void) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
     this.onUntold = onUntold;
@@ -265,11 +268,9 @@ export class ChatObserver {
     const mark = `${INSTANCE}:${id}`;
     // No mark is a row drawn in a new node, another mark a row that now holds another message:
     // both are delivered, even with a text seen before.
-    if (prev === mark) {
-      // Its emotes are not in the mark: one drawn after the words may be blocked.
-      this.onUntold?.(row, false);
-      return;
-    }
+    // Its emotes are not in the mark: one drawn after the words may be blocked. Hidden for one that
+    // is gone, the same words were never translated: they go as a new message.
+    if (prev === mark && this.onUntold?.(row, false) !== true) return;
     if (prev !== null) this.clearLine(row);
     row.setAttribute(PROCESSED_MARK, mark);
 

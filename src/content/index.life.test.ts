@@ -86,7 +86,8 @@ describe('a tab that is hidden and paused', () => {
     masque.mockReturnValue(false);
     document.dispatchEvent(new Event('visibilitychange'));
     await attendre(60);
-    expect(recues.some((r) => r.includes('une ligne pendant que l onglet dort'))).toBe(true);
+    expect(recues.filter((r) => r.includes('une ligne pendant que l onglet dort')), 'read once, not by the reset then by the retry').toHaveLength(1);
+    expect(recues.filter((r) => r.includes('hola amigo que tal')), 'a line left untranslated is read again, once').toHaveLength(1);
   });
 
   it('keeps the newest line in view when a translation lands meanwhile', async () => {

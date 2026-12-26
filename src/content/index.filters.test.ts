@@ -152,6 +152,17 @@ it('does not count again the lines a filter runs again', async () => {
   expect(count()).toBe(before);
 });
 
+it('translates a line hidden for its picture once the row shows the same words without it', async () => {
+  await change({ blockedKeywords: ['比心'] });
+  document.querySelector('#chat-items')!.insertAdjacentHTML('beforeend', messageRow('que tal estan todos hoy', 'bea', emoji('比心')));
+  await wait(60);
+  expect(shown()).toEqual([true, true, false]);
+  rowsOf()[2]!.querySelector('.danmaku-item-right img')!.remove();
+  await wait(60);
+  expect(shown()).toEqual([true, true, true]);
+  expect(drawn()[2]).toBe(true);
+});
+
 // A sticker sent alone has nothing to translate, and is no row for the pipeline.
 it('hides the messages and the stickers of a blocked user when asked, and brings them back', async () => {
   const list = document.querySelector('#chat-items')!;

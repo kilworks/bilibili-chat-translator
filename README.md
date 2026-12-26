@@ -195,9 +195,11 @@ not seeing the chat: run the live tool above, or open an issue.
 or more still counts (`fiiish`). From four letters on, so do digits and signs used as letters (`f1sh`, `c@sino`), accents you
 did not type and digits stuck to the end (`casino777`), as long as one real letter is left. Capitals (`SCHEISSE` for
 `scheiße`) and bold or wide letters count as the plain ones. End a word with `*` to catch everything that starts the same:
-`viewbot*` hides `viewbots` and `viewbotting`. In a name after `@`, only the exact word counts: `king` does not hide
-`@king99`. A comma separates two words: `fish, spam` hides both. The name Bilibili gives a sticker hides that sticker, and a
-message that holds a picture of that name.
+`viewbot*` hides `viewbots` and `viewbotting`. Several stars are taken as typed: `bit**` does not hide `bits`. In a name after
+`@`, only the exact word counts: `king` does not hide `@king99`. A comma separates two words: `fish, spam` hides both, and so
+does `bet365,1xbet`; an emoji can be one of them (`fish, 🐟`). The comma inside a number stays in it: `10,000 viewers` and
+`odds 2,5` are one entry each. The name Bilibili gives a sticker hides that sticker, and a message that holds a picture of
+that name.
 
 **A line in a language I did not allow was sent to the translation service.** When the extension cannot tell a line's
 language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your
