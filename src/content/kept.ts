@@ -127,7 +127,7 @@ export class KeptLines {
       // The one before goes first, so that a ban reads in the order it was said.
       const before = at.prev && gone.get(at.prev as Element);
       if (before) keep(at.prev as Element, before);
-      if (row.isConnected) return;
+      if (!isRow(row) || row.isConnected) return;
       let prev = stillThere(at, 'prev', gone);
       // A gift or a notice between two messages is no message: the one above it takes the block.
       while (prev && !isRow(prev)) prev = prev.previousElementSibling;
@@ -181,13 +181,13 @@ interface Neighbours {
   next: Node | null;
 }
 
-/** The rows taken off in one batch of changes, each with what it sat between. */
+/** What was taken off in one batch of changes, rows, gifts and notices alike, each with what it sat between. */
 export type Gone = Map<Element, Neighbours>;
 
-/** Writes down the rows a change took off the page, for `keepGone` once the batch is over. */
-export function noteGone(gone: Gone, rec: MutationRecord, isRow: (el: Element) => boolean): void {
+/** Writes down what a change took off the page, for `keepGone` once the batch is over: it draws the rows, the rest only says what stood beside them. */
+export function noteGone(gone: Gone, rec: MutationRecord): void {
   for (const node of rec.removedNodes) {
-    if (node instanceof Element && isRow(node)) gone.set(node, { prev: rec.previousSibling, next: rec.nextSibling });
+    if (node instanceof Element) gone.set(node, { prev: rec.previousSibling, next: rec.nextSibling });
   }
 }
 

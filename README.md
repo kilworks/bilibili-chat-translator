@@ -195,10 +195,9 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 - "Keep messages deleted by a moderator" keeps only lines read while the option was on, or on screen when it was
   turned on. A line Bilibili takes off the page is kept under the message before, past any gift or sticker between them,
   with its author's name as the page shows it (masked when you are signed out). Nothing is kept for the oldest lines
-  trimmed from the top, for a cleared chat, or for a line that leaves together with the gift or sticker right above it.
-  A kept line goes when the line it hangs under leaves the page, or when you go to another live. Turning the option or
-  the translation off removes every kept line. No real deletion was seen on Bilibili yet: this is checked on copies of
-  its page only.
+  trimmed from the top, or for a cleared chat. A kept line goes when the line it hangs under leaves the page, or when
+  you go to another live. Turning the option or the translation off removes every kept line. No real deletion was seen
+  on Bilibili yet: this is checked on copies of its page only.
 
 ## FAQ
 

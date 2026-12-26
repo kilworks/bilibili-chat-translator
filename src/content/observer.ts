@@ -184,7 +184,7 @@ export class ChatObserver {
         if (mut.removedNodes?.length) {
           dropStaleStamp(mut.target);
           // A line taken off the page from between two others was deleted: kept, when asked, under the one before.
-          if (this.kept?.enabled) noteGone(gone, mut, matchesMessageRow);
+          if (this.kept?.enabled) noteGone(gone, mut);
         }
         for (const node of mut.addedNodes) {
           if (!(node instanceof Element)) continue;
