@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
-import { messageRow, bilibiliChat } from './bilibiliFixtures';
+import { bilibiliChat, giftRow, messageRow, roomMessage, stickerRow } from './bilibiliFixtures';
 
 /** Translation turned off: nobody watches the rows any more, so a recycled one would show another author's deleted line. */
 let apply: (next: Settings) => void = () => undefined;
@@ -139,4 +139,74 @@ it('keeps nothing for the oldest line trimmed from the top, nor for a chat that 
   expect(words()).toEqual([]);
   vi.unstubAllGlobals();
   await wait(600);
+});
+
+const finish = async (): Promise<void> => {
+  vi.unstubAllGlobals();
+  await wait(600);
+};
+
+it.each([
+  ['a gift', giftRow('leo')],
+  ['a sticker', stickerRow('赞', 'leo')],
+  ['a gift and a sticker', giftRow('leo') + stickerRow('赞', 'leo')],
+])('keeps a line that came right after %s, under the message before', async (_, between) => {
+  await open(chat(row('ana', 'uno'), between, row('bob', 'dos'), row('eve', 'tres')));
+  rowsOf().find((r) => r.dataset.uname === 'bob')!.remove();
+  await wait(20);
+  expect(words()).toEqual(['dos']);
+  expect(document.querySelector('.kt-kept')!.closest<HTMLElement>('.chat-item')!.dataset.uname).toBe('ana');
+  await finish();
+});
+
+it('keeps nothing for the oldest lines trimmed from the top when only the room rules, a gift or a sticker stand above', async () => {
+  await open(chat(roomMessage('规则'), giftRow('leo'), stickerRow('赞', 'leo'), row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres')));
+  const [ana, bob] = rowsOf().filter((r) => r.matches('[data-uname="ana"], [data-uname="bob"]'));
+  ana!.remove();
+  bob!.remove();
+  await wait(20);
+  expect(words()).toEqual([]);
+  await finish();
+});
+
+it('never brings back the line of a hidden author, nor one with a blocked word', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('leo', 'spam aqui'), row('eve', 'tres')));
+  apply({ ...on, blacklistUsers: ['bob'], hideBlockedUsers: true, blockedKeywords: ['spam'] });
+  rowsOf()[2]!.remove();
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  await finish();
+});
+
+it('hides a kept line once its author is blocked, and not that of a name one sign away', async () => {
+  await open(chat(row('ana', 'uno'), row('Bob-99', 'dos'), row('bob_99', 'tres'), row('eve', 'cuatro')));
+  rowsOf()[2]!.remove();
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words().sort()).toEqual(['dos', 'tres']);
+  apply({ ...on, blacklistUsers: ['Bob-99'], hideBlockedUsers: true });
+  expect(words()).toEqual(['tres']);
+  await finish();
+});
+
+it('takes every kept line away when the reader goes to another live', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres')));
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['dos']);
+  history.replaceState(null, '', '/9111');
+  await wait(600);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  await finish();
+});
+
+it('takes every kept line away when the option is turned off', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres')));
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['dos']);
+  apply({ ...on, keepDeleted: false });
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  await finish();
 });

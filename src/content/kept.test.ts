@@ -29,6 +29,15 @@ afterEach(() => {
 });
 
 describe('a line deleted where it stands', () => {
+  it('sets the names apart in the words and in the translation, for Arabic and Hebrew', () => {
+    const k = new KeptLines();
+    k.setEnabled(true);
+    const { row, target } = line(document.body, '@viewer_23 مرحبا', '@viewer_23 שלום');
+    k.remember(row, target, '@viewer_23 مرحبا', 'ana');
+    k.keepHere(row, target);
+    expect(Array.from(target.querySelectorAll('.kt-kept bdi')).map((b) => b.parentElement?.className)).toEqual(['kt-kept-text', 'kt-kept-tr']);
+  });
+
   it('keeps the mark, the words and the translation, in the line', () => {
     const k = new KeptLines();
     k.setEnabled(true);
@@ -154,6 +163,41 @@ describe('a line taken off the page', () => {
     expect(block?.querySelector('.kt-kept-user')?.textContent).toBe('u1');
     expect(block?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
     expect(block?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+  });
+
+  /** A gift or a notice of the site, right before `row`. */
+  const notice = (row: Element): Element => {
+    const el = document.createElement('div');
+    row.before(el);
+    return el;
+  };
+
+  it('goes under the message before, past the gifts and notices between them', () => {
+    const { k, rows, targets } = chat('primero', 'hola amigos', 'tercero');
+    notice(rows[1]!);
+    notice(rows[1]!);
+    batch(k, rows[1]!)();
+    expect(words(targets[0]!)).toEqual(['hola amigos']);
+  });
+
+  it('is not a deletion when only gifts and notices are left above it', () => {
+    for (const pick of [[0], [0, 1], [1, 0]]) {
+      document.body.innerHTML = '';
+      const { k, rows } = chat('uno', 'dos', 'tres');
+      notice(rows[0]!);
+      notice(rows[1]!);
+      batch(k, ...pick.map((n) => rows[n]!))();
+      expect(kept(document.body), pick.join()).toHaveLength(0);
+    }
+  });
+
+  it('goes under a line that can be seen, past the gifts and notices around a hidden one', () => {
+    const { k, rows, targets } = chat('uno', 'spoiler', 'tres', 'cuatro');
+    notice(rows[1]!);
+    notice(rows[2]!);
+    (rows[1] as HTMLElement).style.display = 'none';
+    batch(k, rows[2]!)();
+    expect(words(targets[0]!)).toEqual(['tres']);
   });
 
   it('takes a translation that comes after it left', () => {
@@ -372,6 +416,21 @@ describe('a kept line hidden for a blocked word', () => {
     k.keepHere(row, target);
     expect(kept(target)[0]!.style.display).toBe('none');
     filterKept(document, () => false);
+    expect(kept(target)[0]!.style.display).toBe('');
+  });
+});
+
+describe('a kept line hidden for its author', () => {
+  it('gives its author to the filter, though a line marked in place shows no name', () => {
+    const k = new KeptLines();
+    k.setEnabled(true);
+    const { row, target } = line(document.body, 'hola amigos');
+    k.remember(row, target, 'hola amigos', 'ana');
+    k.keepHere(row, target);
+    expect(kept(target)[0]!.querySelector('.kt-kept-user')).toBeNull();
+    filterKept(document, (_, user) => user === 'ana');
+    expect(kept(target)[0]!.style.display).toBe('none');
+    filterKept(document, (_, user) => user === 'eve');
     expect(kept(target)[0]!.style.display).toBe('');
   });
 });

@@ -1,15 +1,16 @@
 import {
   buildSyntheticId,
-  comparable,
   enclosingMessageRow,
   extractMessageText,
   findAllRows,
   findChatContainer,
+  findStickers,
   isDeletedRow,
   isShown,
   matchesMessageRow,
   pickInjectionTarget,
   shownUsername,
+  unmasked,
 } from './selectors';
 import { followBottom } from './followBottom';
 import { markSkipped, removeAllArtifacts } from './injector';
@@ -74,10 +75,22 @@ export class ChatObserver {
   /** Deleted lines kept on screen, when the reader asked for it. */
   private kept: KeptLines | undefined;
 
-  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false, kept?: KeptLines) {
+  /**
+   * A row no message is handed on for: a deleted one, one without words, one read again unchanged, a sticker sent alone.
+   * A filter may still hide it. True back, for one that has words: read it as a new message all the same.
+   */
+  private onUntold: ((row: Element, deleted: boolean) => boolean | void) | undefined;
+
+  constructor(
+    cb: Callback,
+    attachWhenHidden: () => boolean = () => false,
+    kept?: KeptLines,
+    onUntold?: (row: Element, deleted: boolean) => boolean | void,
+  ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
     this.kept = kept;
+    this.onUntold = onUntold;
   }
 
   start(): void {
@@ -86,9 +99,14 @@ export class ChatObserver {
     this.tryAttach();
   }
 
-  stop(): void {
+  /** The tab is hidden: the list is still followed, a translation asked before can land under its last line. */
+  pause(): void {
     this.running = false;
     this.detach();
+  }
+
+  stop(): void {
+    this.pause();
     this.followed?.stop();
     this.followed = undefined;
   }
@@ -175,6 +193,7 @@ export class ChatObserver {
             added.add(node);
           } else {
             for (const row of findAllRows(node)) candidates.add(row);
+            this.tellStickers(node);
           }
         }
         // Upward, for the recycling case the comment above describes. Replacing
@@ -229,6 +248,7 @@ export class ChatObserver {
     });
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
 
+    this.tellStickers(container);
     // Last: a line can reset this observer from its callback (room change), which must find both observers to drop.
     for (const row of findAllRows(container)) {
       this.process(row);
@@ -246,6 +266,7 @@ export class ChatObserver {
       this.kept?.keepHere(row, target, shownUsername(row));
       removeAllArtifacts(target);
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
+      this.onUntold?.(row, true);
       return;
     }
     this.watchDeletion(row);
@@ -263,10 +284,11 @@ export class ChatObserver {
       // toward dom.row.seen means the message selectors stopped matching, which
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
+      this.onUntold?.(row, false);
       return;
     }
     const shown = shownUsername(row) ?? '';
-    const username = comparable(shown);
+    const username = unmasked(shown).toLowerCase();
     if (__KT_METRICS__ && !username) metrics.count('dom.row.noUsername');
     const id = buildSyntheticId(row, username, text);
 
@@ -277,7 +299,9 @@ export class ChatObserver {
     if (prev === mark) {
       // Read before a pause, which forgets every line: known again, or its deletion would keep nothing.
       this.kept?.rememberAgain(row, text, shown);
-      return;
+      // Its emotes are not in the mark: one drawn after the words may be blocked. Hidden for one that
+      // is gone, the same words were never translated: they go as a new message.
+      if (this.onUntold?.(row, false) !== true) return;
     }
     if (prev !== null) this.clearLine(row);
     row.setAttribute(PROCESSED_MARK, mark);
@@ -291,6 +315,10 @@ export class ChatObserver {
       text,
       usernameGuess: username || undefined,
     });
+  }
+
+  private tellStickers(root: ParentNode): void {
+    if (this.onUntold) for (const sticker of findStickers(root)) this.onUntold(sticker, false);
   }
 
   /** Takes off what the previous message of this row left: the pipeline leaves it on a line it skips. */

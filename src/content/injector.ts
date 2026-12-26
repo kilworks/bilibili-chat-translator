@@ -1,3 +1,4 @@
+import { setChatWords } from './bidi';
 import injectCss from './inject.css?inline';
 import type { TranslationResult } from '~/shared/types';
 import type { Settings } from '~/shared/settings';
@@ -60,12 +61,14 @@ export function showToast(message: string): void {
 
 /** #8, Copy translation text to clipboard on click. */
 function attachCopyHandler(el: HTMLElement, text: string): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     void navigator.clipboard.writeText(text).then(() => {
-      const orig = el.style.opacity;
+      clearTimeout(timer);
       el.style.opacity = '0.4';
-      setTimeout(() => (el.style.opacity = orig), 300);
+      // Nothing else sets it inline. Read before dimming, a second click found it already dimmed, for good.
+      timer = setTimeout(() => (el.style.opacity = ''), 300);
     });
   });
 }
@@ -337,6 +340,8 @@ export function inject(
   result: TranslationResult,
   settings: Settings,
   onRetry?: () => void,
+  /** The chat line as written, for the report button of the sister extensions. There is none here. */
+  _original?: string,
 ): void {
   removeAllArtifacts(targetEl);
   // An unknown source has no badge: cut to two letters, `auto` read as Australia.
@@ -392,10 +397,8 @@ function withBadges(text: string, flag: string, provider: string, detectedLang?:
     }
     frag.appendChild(f);
   }
-  // dir="auto" so RTL translations (Arabic/Hebrew/Persian) render correctly.
   const t = document.createElement('span');
-  t.dir = 'auto';
-  t.textContent = text;
+  setChatWords(t, text);
   frag.appendChild(t);
   if (provider) {
     const p = document.createElement('span');

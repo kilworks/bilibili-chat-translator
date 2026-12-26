@@ -19,9 +19,13 @@ export const LIST_SELECTORS = ['#chat-history-list'] as const;
 /**
  * A viewer's text message. A sticker sent alone (`chat-emoticon`, `data-type="1"`) has no words to
  * translate, only the sticker's name; gifts (`gift-item`) and the room rules (`convention-msg`)
- * are Bilibili's own lines and carry other classes.
+ * are Bilibili's own lines and carry other classes. The last class is Twitch's, for the tests
+ * shared with the sister extensions (see TEXT_SELECTOR).
  */
-export const ROW_SELECTOR = '.chat-item.danmaku-item:not(.chat-emoticon)';
+export const ROW_SELECTOR = '.chat-item.danmaku-item:not(.chat-emoticon), .chat-line__message';
+
+/** A sticker sent alone: never translated, but a filter hides it like the messages of its author. */
+export const STICKER_SELECTOR = '.chat-item.danmaku-item.chat-emoticon';
 
 /** Bilibili live has no replay chat. */
 export const REPLAY_ROW_SELECTOR = ':not(*)';
@@ -32,20 +36,32 @@ export const REPLAY_ROW_SELECTOR = ':not(*)';
  */
 export const TEXT_SELECTOR = '.danmaku-item-right, [data-a-target="chat-message-text"]';
 
+/**
+ * The pictures among the words of a message, a sticker's own included: `alt` is the name. The medal
+ * beside the author is outside. The second one is Twitch's, for the shared tests (see TEXT_SELECTOR).
+ */
+export const EMOTE_SELECTOR = '.danmaku-item-right img[alt], [data-a-target="chat-line-message-body"] img[alt]';
+
 /** Bilibili's notices have their own classes (above): no text needs telling apart. */
 export const NOTICE_TEXT = /(?!)/;
 
 /** No deletion mark was seen. */
 export const DELETED_SELECTOR = ':not(*)';
 
-/** The author, also drawn in `.user-name` with the fan medal before it. Masked (`n***`) when signed out. */
-export const USERNAME_ATTRS = ['data-uname'] as const;
+/**
+ * The author, also drawn in `.user-name` with the fan medal before it. Masked (`n***`) when signed
+ * out. The second one is Twitch's, for the shared tests (see TEXT_SELECTOR).
+ */
+export const USERNAME_ATTRS = ['data-uname', 'data-a-user'] as const;
 
 /** The row lays the name and the body out inline: the translation goes at its end. */
 export const INJECTION_TARGETS = [] as const;
 
-/** The side column: the list above, the message box or the sign-in notice below. */
-export const CHAT_PANEL_SELECTOR = '#aside-area-vm';
+/**
+ * The side column: the list above, the message box or the sign-in notice below. The class is
+ * Twitch's, for the shared tests (see TEXT_SELECTOR).
+ */
+export const CHAT_PANEL_SELECTOR = '#aside-area-vm, .chat-room__content';
 
 /**
  * The message box of a signed-in viewer, a textarea in `.chat-input-ctnr`. Never seen: signed out,

@@ -12,7 +12,7 @@
  * - the line is marked or emptied where it stands: the block goes into that
  *   line (`keepHere`);
  * - the line is taken off the page: the block, with the author's name, goes
- *   under the previous line still there (`keepGone`). A line taken from the top
+ *   under the previous message still there, past a gift or a notice (`keepGone`). A line taken from the top
  *   of the list (the site trimming its oldest lines), from its bottom (a list
  *   that only draws what is in view, unless `newestLast`) or from a list left
  *   empty (chat cleared) keeps nothing: it has no line left on one of its sides.
@@ -20,10 +20,13 @@
  * Only lines read while the option was on are remembered: a line deleted
  * before it was read, or before the page was opened, has nothing to show.
  */
+import { setChatWords } from './bidi';
 import { msg } from './msg';
 
 export const KEPT_CLASS = 'kt-kept';
 const KEPT_ATTR = 'data-kt-kept';
+/** Who said it: only the block of a line that left the page shows a name. */
+const USER_ATTR = 'data-kt-kept-by';
 type Kind = 'here' | 'gone';
 
 /** Our own translation in a line, whatever the display style, or the one it kept once deleted. The badges carry no `dir`. */
@@ -125,9 +128,11 @@ export class KeptLines {
       const before = at.prev && gone.get(at.prev as Element);
       if (before) keep(at.prev as Element, before);
       if (row.isConnected) return;
-      const prev = stillThere(at, 'prev', gone);
+      let prev = stillThere(at, 'prev', gone);
+      // A gift or a notice between two messages is no message: the one above it takes the block.
+      while (prev && !isRow(prev)) prev = prev.previousElementSibling;
       const next = stillThere(at, 'next', gone);
-      if (!prev || !isRow(prev)) return;
+      if (!prev) return;
       if (!this.newestLast && (!next || !isRow(next))) return;
       const line = this.lines.get(row);
       const again = line && this.sameLine(line, prev, next, added);
@@ -158,7 +163,7 @@ export class KeptLines {
 /** `row`, or the nearest line no filter hides, above it first: a block under a hidden line could not be seen. */
 function shownNear(row: Element, isRow: (el: Element) => boolean): Element {
   for (const side of ['previousElementSibling', 'nextElementSibling'] as const) {
-    for (let el: Element | null = row; el && isRow(el); el = el[side]) if (!hidden(el)) return el;
+    for (let el: Element | null = row; el; el = el[side]) if (isRow(el) && !hidden(el)) return el;
   }
   return row;
 }
@@ -215,10 +220,10 @@ export function removeKept(root: ParentNode): void {
   for (const el of Array.from(root.querySelectorAll(`.${KEPT_CLASS}`))) el.remove();
 }
 
-/** Hides each kept block whose words the reader blocks, and shows again those they no longer do. */
-export function filterKept(root: ParentNode, blocked: (text: string) => boolean): void {
+/** Hides each kept block whose words or author the reader blocks, and shows again those they no longer do. */
+export function filterKept(root: ParentNode, blocked: (text: string, user: string) => boolean): void {
   for (const el of root.querySelectorAll<HTMLElement>(`.${KEPT_CLASS}`)) {
-    el.style.display = blocked(el.querySelector('.kt-kept-text')?.textContent ?? '') ? 'none' : '';
+    el.style.display = blocked(el.querySelector('.kt-kept-text')?.textContent ?? '', el.getAttribute(USER_ATTR) ?? '') ? 'none' : '';
   }
 }
 
@@ -236,7 +241,7 @@ function deletedLabel(): string {
   return msg('keptDeleted', 'Deleted');
 }
 
-/** A line the reader's filters hide (a blocked keyword) is not brought back by its deletion. */
+/** A line the reader's filters hide (a blocked keyword or user) is not brought back by its deletion. */
 function hidden(row: Element): boolean {
   return (row as HTMLElement).style?.display === 'none';
 }
@@ -254,11 +259,11 @@ function clear(target: Element, kind: Kind): void {
   for (const child of Array.from(target.children)) if (child.getAttribute(KEPT_ATTR) === kind) child.remove();
 }
 
-function part(className: string, text: string, dir = false): HTMLElement {
+function part(className: string, text: string, words = false): HTMLElement {
   const el = document.createElement('span');
   el.className = className;
-  if (dir) el.dir = 'auto';
-  el.textContent = text;
+  if (words) setChatWords(el, text);
+  else el.textContent = text;
   return el;
 }
 
@@ -267,11 +272,12 @@ function block(row: Element, line: Line, kind: Kind): HTMLElement {
   const el = document.createElement('div');
   el.className = KEPT_CLASS;
   el.setAttribute(KEPT_ATTR, kind);
+  if (line.user) el.setAttribute(USER_ATTR, line.user);
   el.appendChild(part('kt-kept-mark', deletedLabel()));
   if (kind === 'gone' && line.user) el.appendChild(part('kt-kept-user', line.user));
   el.appendChild(part('kt-kept-text', line.text, true));
   if (translation && translation !== line.text) el.appendChild(part('kt-kept-tr', translation, true));
-  // Drawn again, or elsewhere, while a blocked word hides it: filterKept only sees the blocks already there.
+  // Drawn again, or elsewhere, while a filter hides it: filterKept only sees the blocks already there.
   const before = drawn.get(row);
   if (before && hidden(before) && before.querySelector('.kt-kept-text')?.textContent === line.text) el.style.display = 'none';
   drawn.set(row, el);

@@ -39,13 +39,16 @@ The settings also say it was not tested.
 - **The extension speaks them too**: settings, popup and chat bar in all 43, picked from a menu with flags
 - **Only what viewers say**: gifts, stickers sent on their own and the room rules, which Bilibili draws among the messages,
   are never sent to an engine
+- **Names and links stay as typed**, in what you read and in what you write: a link, or an @name in Latin letters, keeps
+  its place in the sentence and no engine sees it. In the chat, so does the name of someone who already wrote in the
+  room, unless it is also an ordinary word
 - **Free out of the box** with Google Translate. Add your own free DeepL key for better European languages;
   MyMemory takes over when an engine fails or gives no answer within 8 seconds (and you can point Lingva at your own
   `https://` server)
 - **On-device translation** in Chrome and Edge where the browser offers it: no network, no quota, and
   the text never leaves your computer
-- **Filters**: mute users or rooms, hide lines containing a word, translate only the languages you pick, a glossary for
-  names the engines mangle
+- **Filters**: mute users or rooms, hide what a muted user writes, hide lines containing a word, leave the languages you
+  already read as they are, translate only the languages you pick, a glossary for names the engines mangle
 - **Four display styles**: under the message, on the same line, in place of it, or only on hover
 - **Pause one room** from the chat bar without stopping the others. Changing rooms or updating the extension keeps open
   tabs translating, no reload
@@ -105,7 +108,7 @@ Measured signed out on 2026-12-15, in rooms taken from Bilibili's most watched l
 | A message | `.chat-item.danmaku-item`, except a sticker sent on its own (`.chat-emoticon`) |
 | Its text | `.danmaku-item-right`; the fan medal and the name sit before it, in `.danmaku-item-left` |
 | Its author | the row's `data-uname`. Signed out, Bilibili masks every name (`n***`, 56 of 56): a masked name is read as no name |
-| Bilibili's own lines | gifts (`.gift-item`), stickers sent alone and the room rules (`.convention-msg`) carry their own classes and are never read |
+| Bilibili's own lines | gifts (`.gift-item`), stickers sent alone and the room rules (`.convention-msg`) carry their own classes and are never read. A sticker is only hidden when you ask for it: with its author's messages, or for its name among the blocked words |
 | Where the translation goes | the end of the row, after the words, so "same line" and "in place" stay on the author's line |
 | The room | the number in the address (`/blanc/<room>` too, the frame event pages use). Its language is taken as Chinese, which settles lines written only with Han characters |
 | The message box | a sign-in notice where the box goes when signed out; signed in it is expected to be a text area, never seen: see [How it works](#how-it-works) |
@@ -158,7 +161,8 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
 - **Display**: target language, display style, original text and language badge, keeping messages deleted by a
   moderator (off by default), text size, line spacing, typeface, accent colour, chat theme, the compose preview (with
   its "not tested" note), and whether rooms start on their own or on demand
-- **Filters**: bots, users, rooms, keywords (matched as whole words), source languages, and a glossary of replacements
+- **Filters**: bots, the languages you already read, users and a switch to hide their messages, rooms, blocked words,
+  source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-room rate limit, backup and restore (the file never
   holds your DeepL key, your MyMemory email or your Lingva server)
 - **Activity**: messages translated, cache hits, every language seen in chat, and why each of the last 50 lines was
@@ -179,6 +183,9 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 
 - Writing in the chat is untested on the real site (above).
 - Signed out, Bilibili masks viewers' names, so muting a user only works on the names you can see.
+- A name in Chinese letters is read as words, with or without its @: only names in Latin letters are kept as typed.
+- A Bilibili name may hold a `-`, so a word typed behind one with no space (`@bob-thanks`) is taken for the end of the
+  name and stays as typed.
 - Bilibili's own lines are told apart by their classes. A new kind of line drawn with the message classes would be
   translated until `ROW_SELECTOR` leaves it out.
 - Messages that reply to another viewer, and emoji inside a message, did not show up in 16 minutes of the busiest room, so
@@ -186,11 +193,12 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 - No deletion mark was seen on Bilibili: if a message is removed from the list, its translation goes with the row, unless
   "Keep messages deleted by a moderator" is on. A message only marked as deleted would keep its translation.
 - "Keep messages deleted by a moderator" keeps only lines read while the option was on, or on screen when it was
-  turned on. A line Bilibili takes off the page is kept under the line before, with its author's name as the page
-  shows it (masked when you are signed out). Nothing is kept for the oldest lines trimmed from the top, for a cleared
-  chat, or for a line right after a gift or a notice rather than another message. A kept line goes when the line it
-  hangs under leaves the page. Turning the option or the translation off removes every kept line. No real deletion was
-  seen on Bilibili yet: this is checked on copies of its page only.
+  turned on. A line Bilibili takes off the page is kept under the message before, past any gift or sticker between them,
+  with its author's name as the page shows it (masked when you are signed out). Nothing is kept for the oldest lines
+  trimmed from the top, for a cleared chat, or for a line that leaves together with the gift or sticker right above it.
+  A kept line goes when the line it hangs under leaves the page, or when you go to another live. Turning the option or
+  the translation off removes every kept line. No real deletion was seen on Bilibili yet: this is checked on copies of
+  its page only.
 
 ## FAQ
 
@@ -198,6 +206,26 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 50 lines and says why each one was translated or left alone. Most skipped lines are skipped on purpose: repeats, single
 characters, only emoji or laughter, or already in your reading language. If the tab shows nothing at all, the extension is
 not seeing the chat: run the live tool above, or open an issue.
+
+**What does a blocked word catch?** The whole word, in any case: `rat` does not hide `congrats`. A letter held three times
+or more still counts (`fiiish`). From four letters on, so do digits and signs used as letters (`f1sh`, `c@sino`), accents you
+did not type and digits stuck to the end (`casino777`), as long as one real letter is left. Capitals (`SCHEISSE` for
+`scheiße`) and bold or wide letters count as the plain ones. End a word with `*` to catch everything that starts the same:
+`viewbot*` hides `viewbots` and `viewbotting`. Several stars are taken as typed: `bit**` does not hide `bits`. In a name after
+`@`, only the exact word counts: `king` does not hide `@king99`. A comma separates two words: `fish, spam` hides both, and so
+does `bet365,1xbet`; an emoji can be one of them (`fish, 🐟`). The comma inside a number stays in it: `10,000 viewers` and
+`odds 2,5` are one entry each. The name Bilibili gives a sticker hides that sticker, and a message that holds a picture of
+that name.
+
+**A line in a language I did not allow was sent to the translation service.** When the extension cannot tell a line's
+language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your
+allowlist, the line is left as it is.
+
+**A line in a language I already read was still translated.** The extension leaves a line before translating it only when it
+is sure of the language, and otherwise follows the service's answer. With "on-device only" no service answers, so a line
+whose language is only guessed is still translated. With Chinese among the languages you read, short lines whose characters
+Japanese also uses (`加油`) are translated at first: the service mixes the two languages up on such lines, so its answer
+counts only once about thirty lines of the room were surely Chinese.
 
 **The chat bar says "Not translated here".** Your room lists leave this room out. The popup has a button to Filters.
 
@@ -222,7 +250,7 @@ npm run icons            # the PNG icons, from the SVG
 
 Stack: Manifest V3, Vite 8, TypeScript 7, Preact 11, Tailwind 4, built on Node 26.
 
-Beyond the unit tests, 43 offline gates load the built extension into a real browser, drive it and assert what it does, with
+Beyond the unit tests, 44 offline gates load the built extension into a real browser, drive it and assert what it does, with
 a Bilibili page and the translation engine both answered locally (`test/e2e/bilibili-dom.mjs`, cut from the recon). They need
 Playwright, which is deliberately not a dependency: point `UX_KIT` at a folder whose `node_modules` holds it, or run
 `npm i -D playwright`.
@@ -239,13 +267,17 @@ live: it adds made-up rows the extension reads like real ones.
 
 ### Files shared with the sister extensions
 
-The 326 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
-language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the two
-(also on every pull request, `.github/workflows/sister.yml`):
+The 346 files listed in [sister.txt](sister.txt) are meant to be the same byte for byte in Twitch Chat Translator: engines,
+cache, language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the
+two (also on every pull request, `.github/workflows/sister.yml`):
 
 ```bash
 node scripts/sister.mjs check ../twitch-chat-translator
 ```
+
+It names 51 files today. 47 hold the button that reports a bad translation, or its texts, which this extension does not have.
+The engine card says "nothing sent online", true here only, since the compose preview is off in that mode. One test reads
+emoji drawn as images. The last one waits for the option that keeps deleted messages.
 
 What belongs to Bilibili alone: the platform layer, the chat script that drives it, the message box writer
 (`src/background/bilibiliWrite.ts`), the colours, the interface texts and the tools above.
