@@ -159,6 +159,15 @@ export function extractEmoteNames(row: Element): string[] {
 }
 
 /**
+ * `name` as the shared filters must be given it, from the page and from the reader's lists alike. They take "-" and "_"
+ * for one sign, because Kick writes its addresses so. A Bilibili name may hold either, and two people may differ by that
+ * sign alone: the "-" goes to them as U+2010, a hyphen that looks the same and that no name here holds.
+ */
+export function nameForFilters(name: string): string {
+  return name.replaceAll('-', '\u2010');
+}
+
+/**
  * The author of a row, from its own attribute: the name drawn on screen follows the fan medal,
  * whose text would come with it. Bilibili masks names for anonymous viewers (`n***`, 56 of 56
  * on 2026-12-15); a masked name is no name, so it reads as ''.
@@ -166,7 +175,7 @@ export function extractEmoteNames(row: Element): string[] {
 export function extractDisplayName(row: Element): string | undefined {
   for (const attr of USERNAME_ATTRS) {
     const name = row.getAttribute(attr)?.trim();
-    if (name) return name.includes('*') ? '' : name;
+    if (name) return name.includes('*') ? '' : nameForFilters(name);
   }
   return undefined;
 }

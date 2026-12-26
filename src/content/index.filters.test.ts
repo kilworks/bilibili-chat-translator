@@ -189,3 +189,21 @@ it('hides the messages and the stickers of a blocked user when asked, and brings
   await change({});
   expect(shown()).toEqual([true, true, true, true, true, true]);
 });
+
+// A Bilibili name holds either sign, so these are two people. The shared filters take them for one: Kick writes its addresses so.
+it.each([['小明_01', '小明-01'], ['小明-01', '小明_01']])('tells %s, in a list, from %s, who is not', async (listed, other) => {
+  document.querySelector('#chat-items')!.innerHTML =
+    messageRow('otra vez yo por aqui', listed) + messageRow('hoy no juego con ustedes', other) + stickerRow('比心', listed) + stickerRow('比心', other);
+  await wait(60);
+  expect(drawn().slice(0, 2)).toEqual([true, true]);
+
+  await change({ blacklistUsers: [listed] });
+  expect(drawn().slice(0, 2), 'blocked').toEqual([false, true]);
+
+  await change({ blacklistUsers: [listed], hideBlockedUsers: true });
+  expect(shown(), 'hidden').toEqual([false, true, false, true]);
+
+  await change({ ignoreBots: true, extraBots: [listed] });
+  expect(shown()).toEqual([true, true, true, true]);
+  expect(drawn().slice(0, 2), 'a bot').toEqual([false, true]);
+});
