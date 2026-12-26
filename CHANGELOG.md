@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A name that holds a "-" ("@Bob-99") stays whole, in the chat and in the writing preview. It was cut there, and "-99" went to the translation service as words.
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 - With "Translate a channel only after I switch it on in the bar", the popup said "Paused on this channel" about a channel you had simply not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
 - On a page where the chat lives in an embedded room (event pages), the popup's Start button did nothing and the popup never knew the channel was waiting: it only spoke to the page itself. It now reaches the frame that shows the chat.

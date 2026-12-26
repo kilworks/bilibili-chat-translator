@@ -252,6 +252,13 @@ describe('maskProtected / unmaskProtected', () => {
     expect(maskProtected('hola@bob que tal, c@sino').tokens).toEqual(['hola@bob', 'c@sino']);
     expect(through('hola@bob que tal', (a) => `${a} how are you`)).toBe('hola@bob how are you');
   });
+  // Its end, "-99", went to the engine as words.
+  it('keeps a name with a hyphen whole', () => {
+    expect(maskProtected('no vas a ganar @Bob-99 hoy, @-Bob- @a--b.c y gracias@Ana-99').tokens).toEqual(['@Bob-99', '@-Bob-', '@a--b.c', '@Ana-99']);
+    expect(maskProtected('hola@bob-99 que tal, @bob-99@al').tokens).toEqual(['hola@bob-99', '@bob-99', '@al']);
+    expect(through('no vas a ganar @Bob-99 hoy amigo', (a) => `you will not win ${a} today`)).toBe('you will not win @Bob-99 today');
+    expect(maskProtected('hola @bob - que tal, amig@s-2').tokens).toEqual(['@bob']);
+  });
   it('is a no-op when there is nothing to protect', () => {
     const { masked, tokens } = maskProtected('bonjour tout le monde');
     expect(masked).toBe('bonjour tout le monde');

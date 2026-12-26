@@ -138,6 +138,30 @@ describe('mentionsOf', () => {
   });
 });
 
+// The name was cut at its first "-", and "-99" went to the engine as words.
+describe('a name with a hyphen', () => {
+  it.each([
+    ['no vas a ganar @Bob-99 hoy amigo', '@Bob-99', 'no vas a ganar hoy amigo'],
+    ['gg @some-long-name-01, bien joue', '@some-long-name-01', 'gg , bien joue'],
+    ['gg @a--b_c bien joue', '@a--b_c', 'gg bien joue'],
+    ['gg @-Bob- bien joue', '@-Bob-', 'gg bien joue'],
+    ['太强了@Bob-99太强了', '@Bob-99', '太强了 太强了'],
+  ])('is one name: %s', (line, name, said) => {
+    const read = parseChatContent(line);
+    expect(read.links).toEqual([name]);
+    expect(read.realText).toBe(said);
+  });
+  it('leads its reply whole', () => {
+    expect(mentionsOf('@Bob-99 hola amigo')).toEqual(['@Bob-99']);
+  });
+  it('leaves a dash of the sentence to the sentence', () => {
+    expect(parseChatContent('hola @bob - que tal').realText).toBe('hola - que tal');
+    expect(parseChatContent('hola @bob-你好').realText).toBe('hola -你好');
+    expect(parseChatContent('hola @bob-> que tal').realText).toBe('hola -> que tal');
+    expect(parseChatContent('foo-@bob que tal').realText).toBe('foo-@bob que tal');
+  });
+});
+
 describe('a site name typed as an @name', () => {
   it('goes whole, its end included', () => {
     expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');

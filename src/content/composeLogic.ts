@@ -36,11 +36,12 @@ const TYPED_LINK_RE = new RegExp(String.raw`https?://\S+|${LINK_RE.source}`, 'gi
 // A name does not start inside a word, as in the chat (emoteParser.ts MENTION_RE): "amig@s" is one word.
 // Unless a space was forgotten: before what can be nothing else ("gracias@some_user"), or behind another name.
 // "hola@bob" may be either, like "c@sino": the whole word stays as typed, and no name reaches an engine.
+// A Bilibili name may hold a "-", at its ends too: "@Bob-99" is one name.
 const IN_WORD = String.raw`[\p{Script=Latin}\p{M}\p{N}_+%-]`;
 const NAME_RE = new RegExp(
   [
-    String.raw`(?:(?<!${IN_WORD})|(?=@(?:[A-Z]\w*[a-z]|[\dA-Z_]*[a-z]\w*[\dA-Z_]))|(?<=@[\w.]+))@\w+(?:\.\w+)*`,
-    String.raw`(?<!${IN_WORD})${IN_WORD}+@(?:[a-z]{2,}|[A-Z]{2,})(?!\w)`,
+    String.raw`(?:(?<!${IN_WORD})|(?=@(?:[A-Z]\w*[a-z]|[\dA-Z_]*[a-z]\w*[\dA-Z_]))|(?<=@[\w.-]+))@-*\w+(?:(?:\.|-+)\w+)*(?:-+(?!\S))?`,
+    String.raw`(?<!${IN_WORD})${IN_WORD}+@(?:[a-z]{2,}|[A-Z]{2,})(?:-+\w+)*(?!\w)`,
   ].join('|'),
   'gu',
 );
