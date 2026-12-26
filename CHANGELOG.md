@@ -70,6 +70,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The numbers under your DeepL key are the ones of that key: another key, or a refused one, kept showing those of the first. They no longer say "this month", since the free plan gives its characters once.
 - Coming back to a hidden tab asks once, not twice, for the lines that came in meanwhile. A message hidden for a picture in it is translated once the picture is gone.
 - The name of someone who already wrote in the chat, typed without its "@", stays as typed in the translation. A name that is also an ordinary word ("Lucky") is still translated. Signed out, Bilibili masks the names, so this works with a Bilibili account.
+- A laugh no longer decides the language of a line: "abi ne bu kkkkk" was taken for Portuguese and "no puedo mas wkwk" for Indonesian. The words are read without it.
+- Japanese typed in Latin letters, such as "nani kore yabai", is translated with Google. It came back as it was, or was read as Italian or Slovenian.
+- "donated 555" keeps its amount in the translation: 555 and 2333 are laughter beside Thai or Chinese only.
 
 ### Added
 
