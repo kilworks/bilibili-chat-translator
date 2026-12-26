@@ -143,7 +143,6 @@ describe('a name with a hyphen', () => {
   it.each([
     ['no vas a ganar @Bob-99 hoy amigo', '@Bob-99', 'no vas a ganar hoy amigo'],
     ['gg @some-long-name-01, bien joue', '@some-long-name-01', 'gg , bien joue'],
-    ['gg @a--b_c bien joue', '@a--b_c', 'gg bien joue'],
     ['gg @-Bob- bien joue', '@-Bob-', 'gg bien joue'],
     ['太强了@Bob-99太强了', '@Bob-99', '太强了 太强了'],
   ])('is one name: %s', (line, name, said) => {
@@ -154,10 +153,15 @@ describe('a name with a hyphen', () => {
   it('leads its reply whole', () => {
     expect(mentionsOf('@Bob-99 hola amigo')).toEqual(['@Bob-99']);
   });
+  // Nothing tells it from "@Bob-99": the README says so.
+  it('takes a word behind one hyphen for the end of the name', () => {
+    expect(parseChatContent('@bob-thanks for the raid').realText).toBe('for the raid');
+  });
   it('leaves a dash of the sentence to the sentence', () => {
     expect(parseChatContent('hola @bob - que tal').realText).toBe('hola - que tal');
     expect(parseChatContent('hola @bob-你好').realText).toBe('hola -你好');
     expect(parseChatContent('hola @bob-> que tal').realText).toBe('hola -> que tal');
+    expect(parseChatContent('@bob--thanks for the raid').realText).toBe('--thanks for the raid');
     expect(parseChatContent('foo-@bob que tal').realText).toBe('foo-@bob que tal');
   });
 });

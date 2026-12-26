@@ -181,6 +181,8 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 - Writing in the chat is untested on the real site (above).
 - Signed out, Bilibili masks viewers' names, so muting a user only works on the names you can see.
 - A name in Chinese letters is read as words, with or without its @: only names in Latin letters are kept as typed.
+- A Bilibili name may hold a `-`, so a word typed behind one with no space (`@bob-thanks`) is taken for the end of the
+  name and stays as typed.
 - Bilibili's own lines are told apart by their classes. A new kind of line drawn with the message classes would be
   translated until `ROW_SELECTOR` leaves it out.
 - Messages that reply to another viewer, and emoji inside a message, did not show up in 16 minutes of the busiest room, so

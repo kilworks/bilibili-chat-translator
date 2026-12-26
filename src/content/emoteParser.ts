@@ -7,7 +7,8 @@ import type { TextToken } from '~/shared/types';
 const EMOTE_RE = /\[emote:(\d+):([^\]]+)\]/g;
 /** Not behind a Latin letter, a digit or an address's own signs: any other sign, or a word of a script without spaces, may touch a name. */
 // A Bilibili name may hold a "-" ("@Bob-99"): cut there, its end went to the engine. At its end, only before a space.
-const MENTION_RE = /(^|[^\p{Script=Latin}\p{M}\p{N}_+%-])@([a-z0-9_-]{1,31}[a-z0-9_](?:-+(?!\S))?)/giu;
+// Two of them are a dash: "@bob--thanks" is a name and its sentence. One alone cannot be told from it: "@bob-thanks" stays whole.
+const MENTION_RE = /(^|[^\p{Script=Latin}\p{M}\p{N}_+%-])@((?=[a-z0-9_-]{2})-*[a-z0-9_]{1,32}(?:-[a-z0-9_]+)*(?:-+(?!\S))?)/giu;
 
 /**
  * Real names that have the shape of an emote name once typed in chat, a lowercase stem
