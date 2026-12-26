@@ -35,12 +35,40 @@ afterEach(() => {
 });
 
 describe('injector artifacts', () => {
+  it('sets the name a reply starts with apart from an Arabic or Hebrew translation', () => {
+    for (const style of ['below', 'inline', 'replace'] as const) {
+      const target = document.createElement('div');
+      inject(target, result('@viewer_23 שלום לכולם'), settingsWith(style));
+      expect(target.querySelector('[dir=auto] > bdi')?.textContent, style).toBe('@viewer_23');
+    }
+  });
+
   it('draws no badge when the source language is unknown', () => {
     const target = document.createElement('div');
     inject(target, { ...result('hola'), detectedLang: 'auto' }, { ...settingsWith('below'), showSourceBadge: true });
     expect(target.querySelector('.kt-src-flag')).toBeNull();
     inject(target, { ...result('hola'), detectedLang: 'es' }, { ...settingsWith('below'), showSourceBadge: true });
     expect(target.querySelector('.kt-src-flag')).not.toBeNull();
+  });
+
+  // A double click copies twice: the second one took the dimmed look for the normal one.
+  it('gets its full opacity back after a double click', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('navigator', { ...globalThis.navigator, clipboard: { writeText: () => Promise.resolve() } });
+    try {
+      const target = document.createElement('div');
+      inject(target, result('hola'), settingsWith('below'));
+      const line = target.querySelector<HTMLElement>('.kt-translation')!;
+      line.click();
+      await vi.advanceTimersByTimeAsync(150);
+      expect(line.style.opacity).toBe('0.4');
+      line.click();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(line.style.opacity).toBe('');
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 
   it('shows the translated text', () => {

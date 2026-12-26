@@ -10,7 +10,7 @@
  * input listener is passive and the heavy work is fully off the keystroke path.
  */
 import type { Settings } from '~/shared/settings';
-import { withFavorite } from '~/shared/languages';
+import { ownLangToAsk, resolveTargetLang, withFavorite } from '~/shared/languages';
 import { rootLogger } from '~/shared/logger';
 import { detectExtensions } from './platform';
 import { countUsage } from './usage';
@@ -20,7 +20,7 @@ import { confidentLanguage, detectLanguageWithBrowser } from './langDetect';
 import { findComposer } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { mountLangChip, unmountLangChip, updateLangChip } from './langChip';
-import { memCache } from './memcache';
+import type { MemEntry } from './memcache';
 import {
   COMPOSE_DEBOUNCE_MS,
   COMPOSE_MAX_PER_MIN,
@@ -53,6 +53,12 @@ import {
 const log = rootLogger.child('compose');
 const metrics = createMetrics('content');
 
+/** Drafts whose translation is kept, so going back to one asks nothing. */
+const DRAFTS_MAX = 100;
+
+/** How long the preview waits for its second try. */
+const SECOND_TRY_MS = 1_500;
+
 export class ComposeController {
   private settings: Settings;
   private composer: HTMLElement | undefined;
@@ -82,8 +88,16 @@ export class ComposeController {
   private guardTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly seq = new Sequencer();
   private readonly limiter = new RateLimiter(COMPOSE_MAX_PER_MIN, 60_000);
+  /**
+   * Translations of this page's drafts, by their exact words. The caches of the chat fold case and the
+   * punctuation at the ends: from them, "hola!" was answered with the translation of "hola", and Tab
+   * took the "!" out of the box.
+   */
+  private readonly drafts = new Map<string, MemEntry>();
   /** Source text we last produced a preview for, drives dedup. */
   private lastSource: string | undefined;
+  /** Source text of the translation on its way, if any. */
+  private asking: string | undefined;
   /** Last translation shown, what a click inserts. */
   private lastTranslation = '';
   /** Channel's chat language (ISO-2) from Kick's API, the auto compose target. */
@@ -149,6 +163,8 @@ export class ComposeController {
     this.guard?.disconnect();
     this.guard = undefined;
     this.polling = false;
+    this.seq.next(); // an answer on its way may be in a language left behind before the next start
+    this.asking = undefined;
     this.detachComposer();
     unmountComposePreview();
     unmountLangChip();
@@ -158,6 +174,7 @@ export class ComposeController {
     const wasEnabled = this.settings.composeEnabled;
     const prevTarget = this.settings.composeTargetLang;
     const wasOff = this.previewOff();
+    const hadChip = this.settings.showComposerChip;
     this.settings = next;
     // Avant les sorties anticipees qui suivent : le marqueur doit suivre le
     // reglage meme quand l'apercu est simplement rallume ou eteint.
@@ -176,7 +193,12 @@ export class ComposeController {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
       this.seq.next(); // an answer on its way is in the language left behind
+      this.asking = undefined;
       void this.evaluate();
+    }
+    if (this.composer && next.showComposerChip !== hadChip) {
+      if (next.showComposerChip) mountLangChip(this.composer, this.chipState(), this.chipHandlers());
+      else unmountLangChip();
     }
     this.syncChip();
   }
@@ -193,6 +215,7 @@ export class ComposeController {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
       this.seq.next(); // an answer on its way is in the language left behind
+      this.asking = undefined;
       void this.evaluate();
     }
     this.syncChip();
@@ -363,16 +386,19 @@ export class ComposeController {
       // 'skip-unchanged' → the panel already shows the right thing, leave it.
       if (action !== 'skip-unchanged') {
         updateComposePreview({ kind: 'hidden' });
-        if (action === 'skip-empty') {
-          this.lastSource = undefined;
-          this.sessionCounted = false;
-        }
+        // The last text may come back, once a word is typed again: it must not read as unchanged.
+        this.lastSource = undefined;
+        if (action === 'skip-empty') this.sessionCounted = false;
       }
       return;
     }
 
     // Instant path: in-tab cache hit, zero network, no spinner.
-    const cached = memCache.get(trimmed, target);
+    // A draft's key: its words, the language asked for, and the one read, which the second try is asked in
+    // (see ownLangToAsk). Taken now: the settings may change while the answer is on its way.
+    const reads = resolveTargetLang(this.settings.targetLang);
+    const draftKey = `${target}\n${reads}\n${trimmed}`;
+    const cached = this.drafts.get(draftKey);
     if (cached && rienAEchanger(trimmed, cached.translatedText)) {
       this.lastSource = trimmed;
       updateComposePreview({ kind: 'hidden' });
@@ -391,6 +417,9 @@ export class ComposeController {
       return;
     }
 
+    // A key that typed nothing (the release of Tab): the answer for this text is on its way.
+    if (trimmed === this.asking) return;
+
     if (!this.limiter.tryAcquire()) {
       log.debug('compose rate-limited, skipping network for now');
       setComposeThrottle(true);
@@ -401,13 +430,17 @@ export class ComposeController {
     }
 
     const id = this.seq.next();
-    // Protect @handles and URLs from being translated/mangled in your own message,
+    // Protect @handles, URLs and FACEIT from being translated/mangled in your own message,
     // and send the words without the emotes (see motsPourMoteur).
-    const { masked, tokens } = maskProtected(motsPourMoteur(trimmed));
+    const sentence = motsPourMoteur(trimmed);
+    const { masked, tokens } = maskProtected(sentence);
     updateComposePreview({ kind: 'loading' });
+    // The panel no longer shows the last text: coming back to it must bring its preview back, not read as unchanged.
+    this.lastSource = undefined;
+    this.asking = trimmed;
     try {
-      const res = await send({
-        type: 'translate',
+      const request = {
+        type: 'translate' as const,
         payload: {
           messageId: `compose:${id}`,
           text: masked,
@@ -421,21 +454,51 @@ export class ComposeController {
           sourceLangHint: confident,
           // Outgoing message -> prefer the polite register where supported (keigo for JA).
           formal: true,
+          // These very words, not a look-alike line of the chat (see drafts).
+          noCache: true,
+          skipCacheWrite: true,
         },
-      });
+      };
+      let res = await send(request);
+      // False when a second try was wanted and gave nothing: the first answer is shown, not kept.
+      let settled = true;
+      // Nobody named the language of a short line, and the engine's guess spells it out by sound: what
+      // the user reads is most often what they write. An answer that names a real language stands.
+      // Google only: the rule was measured on it, and DeepL's characters are given once.
+      if (!confident && res.type === 'translate.result' && res.payload.ok && res.payload.result.provider === 'google') {
+        const own = ownLangToAsk(words, res.payload.result.detectedLang, reads, target);
+        const still = this.seq.isCurrent(id) && this.composer && readComposerText(this.composer).trim() === trimmed;
+        settled = !(own && still);
+        if (own && still && this.limiter.tryAcquire()) {
+          // An extra: late, failed, from another engine, handed back or spelled out itself, it leaves the first answer in place.
+          const again = await Promise.race([
+            send({ ...request, payload: { ...request.payload, sourceLangHint: own } }).catch(() => undefined),
+            new Promise<undefined>((ok) => setTimeout(ok, SECOND_TRY_MS)),
+          ]);
+          if (again?.type === 'translate.result' && again.payload.ok && again.payload.result.provider === 'google') {
+            settled = true;
+            const said = again.payload.result.translatedText;
+            const bySound = target === 'ja' && /^[\p{Script=Katakana}\P{L}ー]+$/u.test(said);
+            if (!bySound && !rienAEchanger(masked, said)) res = again;
+          }
+        }
+      }
       // Drop stale responses (user kept typing) or ones for text that's since changed.
       if (!this.seq.isCurrent(id)) return;
       if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
 
       if (res.type === 'translate.result' && res.payload.ok) {
         const r = res.payload.result;
-        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), trimmed);
+        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens, sentence), trimmed);
         setComposeThrottle(false);
-        memCache.set(trimmed, target, {
-          translatedText: finalText,
-          detectedLang: r.detectedLang,
-          provider: r.provider,
-        });
+        if (settled) {
+          if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);
+          this.drafts.set(draftKey, {
+            translatedText: finalText,
+            detectedLang: r.detectedLang,
+            provider: r.provider,
+          });
+        }
         this.lastSource = trimmed;
         if (rienAEchanger(trimmed, finalText)) {
           this.lastTranslation = '';
@@ -461,6 +524,8 @@ export class ComposeController {
         updateComposePreview({ kind: 'hidden' });
       }
       log.debug('compose translate failed', err);
+    } finally {
+      if (this.seq.isCurrent(id)) this.asking = undefined;
     }
   }
 
@@ -471,7 +536,9 @@ export class ComposeController {
     // The preview stays up through the debounce after a keystroke: inserting now
     // would swap the newer text for the translation of the older one. Translate
     // what is there instead; the key itself stays swallowed by the caller.
-    if (readComposerText(this.composer).trim() !== this.lastSource) {
+    const typed = readComposerText(this.composer).trim();
+    if (typed !== this.lastSource) {
+      if (typed === this.asking) return; // already on its way
       if (this.debounceTimer) clearTimeout(this.debounceTimer);
       void this.evaluate();
       return;
@@ -533,6 +600,9 @@ export class ComposeController {
   private dismiss(): void {
     this.lastSource = this.composer ? readComposerText(this.composer).trim() : undefined;
     this.lastTranslation = '';
+    // An answer still on its way would bring the preview back.
+    this.seq.next();
+    this.asking = undefined;
     this.sessionCounted = false;
     updateComposePreview({ kind: 'hidden' });
   }

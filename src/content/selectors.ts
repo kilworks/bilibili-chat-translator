@@ -10,14 +10,17 @@ import {
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
+  EMOTE_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
   NOTICE_TEXT,
   REPLAY_ROW_SELECTOR,
   ROW_SELECTOR,
+  STICKER_SELECTOR,
   TEXT_SELECTOR,
   USERNAME_ATTRS,
 } from './platform';
+import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
   containers: LIST_SELECTORS,
@@ -91,6 +94,12 @@ export function findAllRows(container: ParentNode): Element[] {
   return Array.from(container.querySelectorAll(ROW_SELECTOR));
 }
 
+/** The stickers sent alone, `root` itself included: no words, so no row to translate, but a filter can hide them. */
+export function findStickers(root: ParentNode): Element[] {
+  const inside = Array.from(root.querySelectorAll(STICKER_SELECTOR));
+  return root instanceof Element && root.matches(STICKER_SELECTOR) ? [root, ...inside] : inside;
+}
+
 /**
  * The chat panel on screen: the one holding rows, else the one with a box, else the first.
  */
@@ -140,12 +149,22 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  const text = parts
-    .map((e) => e.textContent ?? '')
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = asRead(parts.map((e) => e.textContent ?? '').join(' '));
   return NOTICE_TEXT.test(text) ? '' : text;
+}
+
+/** The emotes of the message, by name: a picture whose `alt` says it. */
+export function extractEmoteNames(row: Element): string[] {
+  return Array.from(row.querySelectorAll(EMOTE_SELECTOR), (img) => img.getAttribute('alt')?.trim() ?? '').filter(Boolean);
+}
+
+/**
+ * `name` as the shared filters must be given it, from the page and from the reader's lists alike. They take "-" and "_"
+ * for one sign, because Kick writes its addresses so. A Bilibili name may hold either, and two people may differ by that
+ * sign alone: the "-" goes to them as U+2010, a hyphen that looks the same and that no name here holds.
+ */
+export function nameForFilters(name: string): string {
+  return name.replaceAll('-', '\u2010');
 }
 
 /**
@@ -153,12 +172,17 @@ export function extractMessageText(row: Element): string {
  * whose text would come with it. Bilibili masks names for anonymous viewers (`n***`, 56 of 56
  * on 2026-12-15); a masked name is no name, so it reads as ''.
  */
-export function extractUsername(row: Element): string | undefined {
+export function extractDisplayName(row: Element): string | undefined {
   for (const attr of USERNAME_ATTRS) {
     const name = row.getAttribute(attr)?.trim();
-    if (name) return name.includes('*') ? '' : name.toLowerCase();
+    if (name) return name.includes('*') ? '' : nameForFilters(name);
   }
   return undefined;
+}
+
+/** The author, lowercased: how names are compared. */
+export function extractUsername(row: Element): string | undefined {
+  return extractDisplayName(row)?.toLowerCase();
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */

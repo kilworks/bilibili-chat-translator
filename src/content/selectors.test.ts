@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  extractDisplayName,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
   findChatContainer,
   findChatPanel,
   findComposer,
+  findStickers,
   isShown,
   matchesMessageRow,
   pickInjectionTarget,
@@ -176,5 +179,52 @@ describe('isShown', () => {
     const rects = vi.spyOn(el, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
     expect(isShown(el)).toBe(true);
     expect(rects).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Chat add-ons put a character nobody sees at the end of a message, so that the same words can be sent twice.
+describe('characters nobody sees', () => {
+  const read = (text: string): string => {
+    const row = document.createElement('div');
+    row.className = 'chat-line__message';
+    row.setAttribute('data-index', '0');
+    row.innerHTML = '<div><span class="font-normal" data-a-target="chat-message-text"></span></div>';
+    row.querySelector('span')!.textContent = text;
+    return extractMessageText(row);
+  };
+
+  it('are not part of the message', () => {
+    for (const mark of ['\u{E0000}', '\u034F', '\u200B', '\u2060', '\u00AD']) {
+      expect(read(`KEKW ${mark}`)).toBe('KEKW');
+      expect(read(`ca${mark}sino`)).toBe('casino');
+      expect(read(mark)).toBe('');
+    }
+  });
+
+  it('stay where they make an emoji or a Persian word', () => {
+    for (const text of ['🏳️‍🌈', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'می‌خوام']) expect(read(text)).toBe(text);
+  });
+});
+
+describe('extractEmoteNames', () => {
+  it('names the pictures of the message, not the medal beside the name', () => {
+    const row = mount(bilibiliChat(messageRow('主播好', '观众甲', emoji('赞') + emoji('比心'))));
+    row.querySelector('.fans-medal-content')!.insertAdjacentHTML('afterbegin', '<img alt="牌子" src="data:,">');
+    expect(extractEmoteNames(row)).toEqual(['赞', '比心']);
+    expect(extractEmoteNames(mount(bilibiliChat(messageRow('主播好'))))).toEqual([]);
+  });
+
+  it('names a sticker sent alone', () => {
+    document.body.innerHTML = bilibiliChat(stickerRow('比心'));
+    expect(extractEmoteNames(findStickers(document.body)[0]!)).toEqual(['比心']);
+  });
+});
+
+describe('extractDisplayName', () => {
+  it('reads the author with their capitals, and nothing of a masked one', () => {
+    const row = mount(bilibiliChat(messageRow('你好', 'BlueMoon')));
+    expect(extractDisplayName(row)).toBe('BlueMoon');
+    expect(extractUsername(row)).toBe('bluemoon');
+    expect(extractDisplayName(mount(bilibiliChat(messageRow('你好', 'B***'))))).toBe('');
   });
 });

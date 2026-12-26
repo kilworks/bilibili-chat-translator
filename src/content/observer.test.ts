@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
-import { bilibiliChat, messageRow } from './bilibiliFixtures';
+import { bilibiliChat, messageRow, stickerRow } from './bilibiliFixtures';
 
 /** The list holding rows: the one the observer binds. */
 const boundList = (): Element =>
@@ -169,38 +169,62 @@ describe('ChatObserver lifecycle', () => {
   });
 });
 
-describe('a reader scrolled up in the list', () => {
-  it('is not taken back to the end when the rows are read again', () => {
-    let resized: () => void = () => {};
+describe('the place of the reader in the list', () => {
+  let resized: () => void = () => {};
+  let live = 0;
+
+  /** A list 500 px tall holding `total` px of lines, the reader at `top`. */
+  function readAt(total: number, top: number): { list: HTMLElement; height: (to: number) => void } {
+    live = 0;
     vi.stubGlobal(
       'ResizeObserver',
       class {
         constructor(cb: () => void) {
+          live++;
           resized = cb;
         }
         observe(): void {}
-        disconnect(): void {}
+        disconnect(): void {
+          live--;
+          resized = () => {};
+        }
       },
     );
     const list = boundList() as HTMLElement;
-    let height = 1000;
-    let top = 200;
     Object.defineProperties(list, {
-      scrollHeight: { get: () => height },
+      scrollHeight: { get: () => total },
       clientHeight: { get: () => 500 },
-      scrollTop: { get: () => Math.min(top, height - 500), set: (v: number) => (top = Math.min(v, height - 500)) },
+      scrollTop: { get: () => Math.min(top, total - 500), set: (v: number) => (top = Math.min(v, total - 500)) },
     });
+    return { list, height: (to) => (total = to) };
+  }
+
+  it('is not moved to the end, when they had scrolled up, by the rows being read again', () => {
+    const { list, height } = readAt(1000, 200);
     const obs = new ChatObserver(() => {});
     obs.start();
 
     // A language change: the translations go, the list is short enough to end where the reader is.
-    height = 660;
+    height(660);
     obs.reset();
-    height = 1000;
+    height(1000);
     resized();
-    obs.stop();
-
     expect(list.scrollTop).toBe(200);
+    obs.stop();
+  });
+
+  it('stays at the end when a translation lands while the tab is hidden', () => {
+    const { list, height } = readAt(1000, 500);
+    const obs = new ChatObserver(() => {});
+    obs.start();
+    obs.pause();
+    height(1046);
+    obs.start();
+    resized();
+    expect(live).toBe(1);
+    expect(list.scrollTop).toBe(546);
+    obs.stop();
+    expect(live).toBe(0);
   });
 });
 
@@ -325,6 +349,29 @@ describe('a translation removed by the site', () => {
     host.querySelector('.kt-translation')!.remove();
     cb?.([{ target: host, removedNodes: [gone], addedNodes: [] } as unknown as MutationRecord], {} as MutationObserver);
     expect(host.hasAttribute('data-kt-tr')).toBe(false);
+    obs.stop();
+  });
+});
+
+describe('a row with nothing to translate', () => {
+  it('is told, a sticker sent alone included, so that a filter can hide it', () => {
+    document.body.innerHTML = bilibiliChat(messageRow('hola', 'bob') + messageRow('', 'bob') + stickerRow('赞', 'bob'));
+    const seen: string[] = [];
+    const told: [Element, boolean][] = [];
+    const obs = new ChatObserver((m) => seen.push(m.text), () => false, (row, deleted) => void told.push([row, deleted]));
+    obs.start();
+    const rows = document.querySelector('#chat-items')!;
+    expect(told).toHaveLength(2);
+    expect(told).toContainEqual([rows.children[1], false]);
+    expect(told).toContainEqual([rows.children[2], false]);
+
+    rows.insertAdjacentHTML('beforeend', stickerRow('赞', 'ana'));
+    created.find((r) => r.target === boundList())!.cb!(
+      [{ type: 'childList', target: rows, addedNodes: [rows.lastElementChild] } as unknown as MutationRecord],
+      {} as MutationObserver,
+    );
+    expect(told.at(-1)).toEqual([rows.lastElementChild, false]);
+    expect(seen, 'and never handed on as a message').toEqual(['hola']);
     obs.stop();
   });
 });

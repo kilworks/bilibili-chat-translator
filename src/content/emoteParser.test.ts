@@ -121,9 +121,53 @@ describe('names and brands survive', () => {
 });
 
 describe('mentionsOf', () => {
-  it('returns each @mention once, as typed', () => {
-    expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
+  it('returns each @mention that leads the line once, as typed', () => {
+    expect(mentionsOf('@Bob @alice, merci @carl et @bob')).toEqual(['@Bob', '@alice']);
+    expect(parseChatContent('@Bob @alice, merci @carl et @bob').links).toEqual(['@carl', '@bob']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual([]);
     expect(mentionsOf('no mention here')).toEqual([]);
+  });
+
+  it('finds a name behind any sign, or a word of a script without spaces', () => {
+    for (const [line, said] of [['yo @a1/@b1 come', 'yo / come'], ['thanks (@bob) for the raid', 'thanks ( ) for the raid'], ['"@bob" said hi', '" " said hi'], ['みんな@bobをフォローして', 'みんな をフォローして']] as const) {
+      expect(parseChatContent(line).realText).toBe(said);
+    }
+    expect(parseChatContent('write to página@bob now').realText).toBe('write to página@bob now');
+  });
+});
+
+// The name was cut at its first "-", and "-99" went to the engine as words.
+describe('a name with a hyphen', () => {
+  it.each([
+    ['no vas a ganar @Bob-99 hoy amigo', '@Bob-99', 'no vas a ganar hoy amigo'],
+    ['gg @some-long-name-01, bien joue', '@some-long-name-01', 'gg , bien joue'],
+    ['gg @-Bob- bien joue', '@-Bob-', 'gg bien joue'],
+    ['太强了@Bob-99太强了', '@Bob-99', '太强了 太强了'],
+  ])('is one name: %s', (line, name, said) => {
+    const read = parseChatContent(line);
+    expect(read.links).toEqual([name]);
+    expect(read.realText).toBe(said);
+  });
+  it('leads its reply whole', () => {
+    expect(mentionsOf('@Bob-99 hola amigo')).toEqual(['@Bob-99']);
+  });
+  // Nothing tells it from "@Bob-99": the README says so.
+  it('takes a word behind one hyphen for the end of the name', () => {
+    expect(parseChatContent('@bob-thanks for the raid').realText).toBe('for the raid');
+  });
+  it('leaves a dash of the sentence to the sentence', () => {
+    expect(parseChatContent('hola @bob - que tal').realText).toBe('hola - que tal');
+    expect(parseChatContent('hola @bob-你好').realText).toBe('hola -你好');
+    expect(parseChatContent('hola @bob-> que tal').realText).toBe('hola -> que tal');
+    expect(parseChatContent('@bob--thanks for the raid').realText).toBe('--thanks for the raid');
+    expect(parseChatContent('foo-@bob que tal').realText).toBe('foo-@bob que tal');
+  });
+});
+
+describe('a site name typed as an @name', () => {
+  it('goes whole, its end included', () => {
+    expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
   });
 });

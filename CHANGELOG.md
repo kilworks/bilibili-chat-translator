@@ -10,9 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The "…" that marks a line waiting for its translation appears after one second instead of a quarter of a second, so it no longer flashes on lines that are translated right away. In "translate on hover" mode it still comes at once, since you asked for that line.
+- Options, Filters: a blocked word is also found when it is disguised. "fish" hides "fiiish", "f1sh" and "f!sh", "casino" hides "c@sino" and "casino777", and a star at the end takes everything that starts the same ("viewbot*"). Short words and real words around them are left alone.
+- With languages picked in the allowlist, a line whose language the extension cannot tell is now translated instead of dropped. If the service finds it is in a language you did not pick, the line is left as it is.
+- Options, Filters: a comma in the blocked words separates two of them. "fish, spam" on one line hid nothing, it now hides both. A list saved before is read that way too, and the comma of a number ("10,000") is left alone.
+- Options, Filters: the name of a sticker or of an emote in the blocked words hides the messages that use it, not only those where the name is typed as text.
 
 ### Fixed
 
+- A Chinese or Japanese sentence right behind an address that starts with https or www is translated: in "https://example.com/a，太好笑了", everything up to the next space was taken for the address. Wide punctuation such as "，" "。" "！" now ends it, unless the address already has a "?" or a "#", or a "/", "?", "&", "=" or "#" follows before the next space or the next https: then it stays whole, and nothing of it is sent. A title in a pair of wide brackets, such as "C（言語）", stays in the address too.
+- In the writing preview, an address that starts with www is kept up to the next space, as one with https is.
+- A name that holds a "-" ("@Bob-99") stays whole, in the chat and in the writing preview. It was cut there, and "-99" went to the translation service as words.
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 - With "Translate a channel only after I switch it on in the bar", the popup said "Paused on this channel" about a channel you had simply not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
 - On a page where the chat lives in an embedded room (event pages), the popup's Start button did nothing and the popup never knew the channel was waiting: it only spoke to the page itself. It now reaches the frame that shows the chat.
@@ -22,7 +29,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the writing preview, an @mention or a link that holds something shaped like an emote name ("@pepeLaugh") is kept whole instead of being cut.
 - A writing preview asked before you changed its language no longer lands over the one in the new language.
 - In "translate on hover" mode, a reused chat row no longer keeps the "…" of the message it held before.
+- A question is no longer given the translation remembered for the same words without the question mark.
+- A line is no longer given the translation remembered for the same words with another emoji, sign or unit at its end: "nice 👎" could show the answer of "nice 👍", and "50€" the one of "50$".
+- The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola!" still offered the translation of "hola", and Tab took the "!" out of your message.
+- When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
+- DeepL is tried again as soon as you correct its key: the new key inherited the five minutes of rest the refused one had earned. Google answering for another language no longer puts it ahead of a DeepL that works.
+- One blank answer from Google among others, a passing error of its server or a slow group of messages no longer makes the extension give up on it: the other address of Google is asked, and the next service keeps the time to answer.
+- Two settings changed at the same moment are both kept: the second used to undo the first.
+- Your glossary writes "$" signs exactly as you typed them.
+- The numbers of the day start again at midnight. They stayed those of the day before until a new line was translated.
+- While the writing preview refreshes after you typed more, Tab no longer moves you out of the message box, and Escape closes the preview for good.
+- A translation you double-click to copy no longer stays pale.
+- A translation that fails late no longer puts its error on another message, nor wipes that message's translation, and the waiting mark "…" no longer stays on a line whose answer was dropped.
+- A retry, a second attempt or an on-device answer that lands after you changed the reading language no longer puts an error on the line nor takes its new translation off. The "…" of the message now on the line stays until that message is answered.
+- When someone writes a message, then another, then the first one again, the first line keeps its translation after you change the reading language or the display, or scroll back up to it. It was taken for a repeat of the later one and stayed untranslated.
+- A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
+- Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
+- Coming back to a tab that was hidden no longer leaves the newest message under the edge of the chat when a translation landed in the meantime.
+- Reading or writing in Portuguese (Portugal) gives the Portuguese of Portugal with Google: "autocarro" and "casa de banho", no longer the Brazilian "ônibus" and "banheiro". Messages already translated change within three days.
+- A browser set to "Portuguese" with no country reads in Brazilian Portuguese by default, unless its list also names Portugal first.
+- A "!command" followed by a sentence in Chinese, Japanese or Thai is translated: these languages put no space between words, so the whole sentence counted as one word. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is left as typed, however long it is.
+- In the language lists, the Enter that confirms a word typed with a Chinese or Japanese input method no longer picks a language. The arrows and Escape stay with it too while it composes.
+- Writing in Chinese, or in another language with its own script: a short line such as "petit stream" is no longer spelled out by sound when you read in French, Spanish, Portuguese or Italian. Common stream phrases ("bon stream", "bonne année", "dommage", "que crack") are translated by what they mean.
+- Writing preview: names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence.
+- A word shouted at its end, such as "letsGOOOO" or "noOOOO", is read as the word it is: the writing preview dropped it, and in the chat the translation service handed it back as it was.
+- Options, Filters: a blocked word is also found when its capitals are other letters ("scheiße" hides "SCHEISSE", the Turkish "sıkıcı" hides "SIKICI") and when it is written in bold or wide letters ("𝗖𝗮𝘀𝗶𝗻𝗼").
+- Options, Filters: one variant of a language in the allowlist takes the others too: a line in Portuguese is translated when only "Portuguese (Brazil)" is picked.
+- Options, Filters: the address of a room pasted in a room list counts as the number of that room.
+- Options, Filters: a common expression the extension translates by itself is judged by the language it is written in, not by the one the room is supposed to speak.
+- A link, even written without https ("example.com/page"), comes out of the translation exactly as it was typed, in its place in the sentence, and your glossary leaves it alone. Google rewrote "x.com/someone" as "x.com/alguien", and a link the extension knew was taken out of the sentence. Words with a dot that only look like a link are kept as words.
+- A link no longer comes back glued to the next link or word of the translation, and "@name.tv" stays whole.
+- The invisible character some chat add-ons put at the end of a message no longer sends "KEKW" or laughter to be translated, nor gets the same message translated twice.
+- The writing preview comes back when you type again a text you had just erased.
+- Lines that a word taken off the blocked list gives back are translated too.
+- With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
+- The language button in the message box comes and goes with its setting, without reloading the page.
+- Options, Filters: every filter now applies to the messages already on screen, not only to the next ones: languages, rooms, users, bots, minimum length and glossary. Taken off, it gives the translations back.
+- English chat slang is translated by what it means: "he is cooked", "that was fire no cap", "he got clapped" or "this game is mid" came back as cooked food, a bottle cap, applause and a half. Expressions that can also be meant literally are left as they are.
+- Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 50 expressions sent alone and 17 words inside a sentence: "oh la vache" came back as "oh the cow", "ないす" as "Noisu". The message on screen does not change. A room is taken as Chinese, so an expression too short to tell its language ("que onda", "osef") stays as typed.
+- In a translation into Arabic, Hebrew or Persian, the @name a reply starts with keeps its place at the start of the sentence, on the right, and the punctuation goes to the correct end. The name used to turn the whole sentence left to right. The same goes for the writing preview.
+- Options say what three settings really do. Saving DeepL depends on the language you translate into, not on the one of the chat. Lines clearly in your language are skipped even with "Skip messages already in target language" off. Where the browser cannot translate on your computer, "On-device only" says that the chat is not translated.
+- An @name inside a sentence stays in its place in the translation. "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid". The translation service still never sees the name, and names that open a message stay in front.
+- The numbers under your DeepL key are the ones of that key: another key, or a refused one, kept showing those of the first. They no longer say "this month", since the free plan gives its characters once.
+- Coming back to a hidden tab asks once, not twice, for the lines that came in meanwhile. A message hidden for a picture in it is translated once the picture is gone.
+- The name of someone who already wrote in the chat, typed without its "@", stays as typed in the translation. A name that is also an ordinary word ("Lucky"), or that is in Chinese letters, is still translated. Signed out, Bilibili masks the names, so this works with a Bilibili account.
+- A laugh no longer decides the language of a line: "abi ne bu kkkkk" was taken for Portuguese and "no puedo mas wkwk" for Indonesian. The words are read without it.
+- Japanese typed in Latin letters, such as "nani kore yabai", is translated with Google. It came back as it was, or was read as Italian or Slovenian.
+- "donated 555" keeps its amount in the translation: 555 and 2333 are laughter beside Thai or Chinese only.
+- A shouted "no" at the start of a sentence no longer turns it into its opposite. "不不不我断网了" (no! I lost the connection) could be asked a second time as "不我断网了", and "nooo se me ha cortado el wifi" as "no se me ha cortado el wifi" (the wifi did not go down). When nothing else in the line is stretched, a line the service hands back stays untranslated.
+- A link typed without https stays whole and in its place in the writing preview. "rejoins discord.gg/abcXYZ pour jouer avec nous" lost "abcXYZ", which came back at the end of the sentence. A message that is only such a link gets no preview, as with https.
+- The writing preview keeps every @name and link when MyMemory answers in place of Google. "@some_user no vas a ganar hoy" came back as "⟧ you won't win today ⟦0", or without the name, and a link was glued to the next word. A name whose place is lost now goes in front, a link at the end. "amig@s" is a word there too, no longer an "@s" to keep apart.
+- FACEIT stays FACEIT in the writing preview, as in the chat.
+- The writing preview translates a message of one Chinese or Korean character that is a word, such as "好", "对" or "네", as the chat already does.
+- The question mark, comma or full stop that ends an Arabic, Urdu or Hindi sentence is no longer taken for the end of a link, in the chat and in the writing preview alike.
+- A click on the writing preview with the right or middle button no longer replaces the message you typed. Only the left button inserts the translation.
+- The languages of the Activity tab have their names in the language you chose for the extension, no longer in the one of the browser.
+- The display sliders are saved once, when you let go. Dragged back and forth, one could use up the saves the browser allows in a minute, and the page then blamed your lists for being too long.
+- Options, Filters: names and rooms can be separated by any comma, "，" and "、" included. Two addresses pasted with one of them in between lost the first.
 
 ### Added
 
 - Live chat translation for Bilibili web lives (`live.bilibili.com`), built from Douyin Chat Translator 1.0.0 (`0d2b46f`).
+- Options, Filters: "Languages I already read". Messages in the languages you tick stay as they are, everything else is translated.
+- Options, Filters: "Hide messages from blocked users", off by default. On, their messages and stickers leave the chat, those already on screen included. Turning it off brings them back.
