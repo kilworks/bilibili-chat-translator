@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Settings } from '~/shared/settings';
-import { defaultSettings } from '~/shared/settings';
+import { defaultSettings, watchSettings } from '~/shared/settings';
 import { send } from '~/shared/messages';
 import { I18nProvider, useLoadedLocale } from '~/shared/i18nContext';
 import { DiscordLink } from '~/shared/discord';
@@ -28,6 +28,9 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'activity', label: 'Activity' },
   { id: 'about', label: 'About' },
 ];
+
+/** What decides which engines are in the chain and whether each one can answer. */
+const ENGINE_SETTINGS = ['providerOrder', 'deeplApiKey', 'lingvaInstance'] as const satisfies readonly (keyof Settings)[];
 
 export function App() {
   const [settings, setSettings] = useState<Settings>(defaultSettings());
@@ -63,6 +66,19 @@ export function App() {
       });
   }, []);
 
+  // Changed in another tab (a second options page, the popup, the bar, a shortcut): shown here,
+  // or the next edit of a list on this page writes over it.
+  const shown = useRef(settings);
+  shown.current = settings;
+  useEffect(() => {
+    if (!chrome.storage?.onChanged) return undefined;
+    return watchSettings((next) => {
+      const engines = ENGINE_SETTINGS.some((k) => JSON.stringify(next[k]) !== JSON.stringify(shown.current[k]));
+      setSettings(next);
+      if (engines) void loadProviders().catch(() => undefined);
+    });
+  }, []);
+
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = isRtlLocale(locale) ? 'rtl' : 'ltr';
@@ -72,9 +88,14 @@ export function App() {
     // Together, not in series: three round trips to a worker that may have to wake up first.
     await Promise.all([
       send({ type: 'settings.get' }).then((res) => res.type === 'settings' && setSettings(res.payload)),
-      send({ type: 'providers.status' }).then((res) => res.type === 'providers' && setProviders(res.payload)),
+      loadProviders(),
       send({ type: 'stats.get' }).then((res) => res.type === 'stats' && setStats(res.payload)),
     ]);
+  }
+
+  async function loadProviders() {
+    const res = await send({ type: 'providers.status' });
+    if (res.type === 'providers') setProviders(res.payload);
   }
 
   /**
