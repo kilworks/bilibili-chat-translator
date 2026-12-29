@@ -116,7 +116,7 @@ const SHORTHAND = rules([
   [`${notAfter('no|o|teu|seu|meu')}cu${next('later|l8r|soon|tomorrow|tmr|tmrw|tonight|all|guys|then|there|next|in|everyone|around')}`, 'see you'],
   [String.raw`${after('my|ur|your|his|her|their|our|an?|the|new|main|alt|other|another|troll|smurf|fake|bank|steam|twitch|kick|which|whose|old|second|2nd|burner|savings|on')}acc(?!\s+(?:is|was)(?: (?:so|too|really|very|pretty|just))*\s+(?:insane|crazy|good|bad|trash|low|high|terrible|garbage|great|better|worse|nuts|mid|ass|on point|\d+)(?!\p{L}))`, 'account'],
   [`${after(`${BE}|i|he|she|they|we|u|you|it|can|did|do|not|lowkey|who|and`)}acc(?=\\s+(?!is|was|got|has)\\p{L})`, 'actually'],
-  [`${after('i|im|i[\'’]m')}((?:really |just |so |honestly )?)cba with`, "$1can't deal with"],
+  [`(?:im|i['’]m|i) ((?:really |just |so |honestly )?)cba with`, "I $1can't deal with"],
   [`(?:im|i['’]m|i) ((?:really |just |so |honestly )?)cba(?: to(?= \\p{L}))`, "I'm $1too lazy to"],
   [`(?:im|i['’]m|i) ((?:really |just |so |honestly )?)cba(?= \\p{L}+ing(?!\\p{L}))`, "I'm $1too lazy for"],
   [`(?:im|i['’]m|i) ((?:really |just |so |honestly )?)cba${END}`, "I'm $1too lazy"],

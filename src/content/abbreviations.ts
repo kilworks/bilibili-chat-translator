@@ -444,11 +444,11 @@ function sayPlainly(text: string): string {
   return out;
 }
 
-/** "idgaff", "tyyy": the last letter held down. "Suss", "gaff" and "vcc" are words of their own, "jkkk" laughs in Portuguese, and "WWW" is not one W. */
+/** "idgaff", "tyyy": the last letter held down. Two letters need it three times: "rnn" and "smm" are words of their own. "Suss", "gaff" and "vcc" are words of their own, "jkkk" laughs in Portuguese, and "WWW" is not one W. */
 function tableWord(word: string): string {
   if (SPELLED_OUT.has(word)) return word;
   const once = word.replace(/([A-Za-z])\1+$/u, '$1');
-  return once.length > 1 && !/^(?:sus|gaf|vc|jk|tn)$/.test(once) ? once : word;
+  return once.length > (word.length - once.length > 1 ? 1 : 2) && !/^(?:sus|gaf|vc|jk|tn)$/.test(once) ? once : word;
 }
 
 function saysWith(before: string, after: string): boolean {

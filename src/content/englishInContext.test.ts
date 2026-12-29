@@ -33,6 +33,9 @@ describe('short forms that the rest of the line settles', () => {
   it('are read with the last letter held down', () => {
     expect(spellOutAbbreviations('idgaff what he says')).toBe("I don't give a fuck what he says");
     expect(spellOutAbbreviations('frrr he is right')).toBe('for real he is right');
+    for (const line of ['tysmmm bro', 'tysmm bro']) expect(spellOutAbbreviations(line)).toBe('thank you so much bro');
+    expect(spellOutAbbreviations('what are you doing rnnn')).toBe('what are you doing right now');
+    for (const line of ['smm panel', 'the rnn model', 'a gnn paper', 'open npp', 'the RNN model']) expect(spellOutAbbreviations(line)).toBe(line);
     for (const line of ['suss him out', 'a gaff in the chat', 'solo vcc wins', 'WWWW']) expect(spellOutAbbreviations(line)).toBe(line);
   });
 });
@@ -54,6 +57,7 @@ describe('the same letters in their ordinary sense', () => {
     ['alr done', 'already done'], ['yeah alr seen it', 'yeah already seen it'], ['i will take the L', 'i will accept defeat'], ['mod me pls', 'make me a moderator pls'],
     ['whats ure name', 'whats your name'], ['ure stream is great', 'your stream is great'], ['ure so good', "you're so good"], ['ure 6k or below', "you're 6k or below"], ['i want to kms', 'i want to kill myself'],
     ['go give him a follow', 'go follow him'], ['cba bro', 'too lazy bro'], ['cba anymore', 'too lazy'], ['cba to play', 'too lazy to play'],
+    ["i'm cba with this", "I can't deal with this"], ['im so cba with this game', "I so can't deal with this game"], ['i cba with this', "I can't deal with this"], ['i really cba with him', "I really can't deal with him"],
     ['he just got timed out', 'he just got temporarily banned'], ['my old unc', 'my old old man'],
     ['he is about to pop off', 'he is about to do amazingly well'], ['stg he is lying', 'I swear he is lying'],
   ]);
