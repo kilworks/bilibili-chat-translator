@@ -278,4 +278,6 @@ export const fi: Record<string, string> = {
   "Not started on this channel": "Ei vielä käynnistetty tällä kanavalla",
   "Start": "Käynnistä",
   "Keep messages deleted by a moderator": "Säilytä moderaattorin poistamat viestit",
+  "Translate slang": "Käännä slangi",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slangi ja lyhenteet kirjoitetaan ensin selkokielelle: ”tysm for the sub” luetaan ”kiitos paljon tilauksesta”. Kun asetus on pois päältä, viestit käännetään sellaisina kuin ne on kirjoitettu.",
 };

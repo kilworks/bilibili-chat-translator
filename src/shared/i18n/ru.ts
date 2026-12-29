@@ -278,4 +278,6 @@ export const ru: Record<string, string> = {
   "Not started on this channel": "Ещё не запущено на этом канале",
   "Start": "Запустить",
   "Keep messages deleted by a moderator": "Сохранять сообщения, удалённые модератором",
+  "Translate slang": "Переводить сленг",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Сленг и сокращения сначала записываются обычными словами: «tysm for the sub» читается как «огромное спасибо за подписку». Если выключено, сообщения переводятся так, как набраны.",
 };

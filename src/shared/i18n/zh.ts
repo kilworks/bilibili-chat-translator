@@ -307,4 +307,6 @@ export const zh: Record<string, string> = {
   "Not started on this channel": "此频道尚未开始",
   "Start": "开始",
   "Keep messages deleted by a moderator": "保留被管理员删除的消息",
+  "Translate slang": "翻译俚语",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "俚语和缩写会先改写成通俗的说法：“tysm for the sub”会读作“非常感谢你的订阅”。关闭后，消息按原文翻译。",
 };

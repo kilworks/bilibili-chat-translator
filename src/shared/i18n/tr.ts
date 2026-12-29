@@ -278,4 +278,6 @@ export const tr: Record<string, string> = {
   "Not started on this channel": "Bu kanalda henüz başlatılmadı",
   "Start": "Başlat",
   "Keep messages deleted by a moderator": "Moderatörün sildiği mesajları sakla",
+  "Translate slang": "Argoyu çevir",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Argo ve kısaltmalar önce sade sözlerle yazılır: \"tysm for the sub\", \"abonelik için çok teşekkürler\" olarak okunur. Kapalıyken mesajlar yazıldığı gibi çevrilir.",
 };

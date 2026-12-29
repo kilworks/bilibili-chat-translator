@@ -463,4 +463,6 @@ export const sv: Record<string, string> = {
   "Not started on this channel": "Inte startad på den här kanalen",
   "Start": "Starta",
   "Keep messages deleted by a moderator": "Behåll meddelanden som en moderator har raderat",
+  "Translate slang": "Översätt slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang och förkortningar skrivs först om till vanliga ord: ”tysm for the sub” läses som ”tack så mycket för prenumerationen”. När det är av översätts meddelanden som de är skrivna.",
 };

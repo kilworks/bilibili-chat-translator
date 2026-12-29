@@ -278,4 +278,6 @@ export const th: Record<string, string> = {
   "Not started on this channel": "ยังไม่ได้เริ่มในช่องนี้",
   "Start": "เริ่ม",
   "Keep messages deleted by a moderator": "เก็บข้อความที่ถูกลบโดยผู้ดูแล",
+  "Translate slang": "แปลสแลง",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "สแลงและตัวย่อจะถูกเขียนเป็นคำธรรมดาก่อน: \"tysm for the sub\" อ่านเป็น \"ขอบคุณมากสำหรับการสมัครสมาชิก\" เมื่อปิด ข้อความจะถูกแปลตามที่พิมพ์",
 };

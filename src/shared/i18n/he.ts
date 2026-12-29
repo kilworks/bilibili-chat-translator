@@ -278,4 +278,6 @@ export const he: Record<string, string> = {
   "Not started on this channel": "עדיין לא הופעל בערוץ הזה",
   "Start": "הפעלה",
   "Keep messages deleted by a moderator": "השאר הודעות שנמחקו על ידי מודרטור",
+  "Translate slang": "תרגום סלנג",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "סלנג וקיצורים נכתבים קודם במילים פשוטות: \"tysm for the sub\" נקרא \"תודה רבה על המינוי\". כשהאפשרות כבויה, ההודעות מתורגמות כפי שנכתבו.",
 };

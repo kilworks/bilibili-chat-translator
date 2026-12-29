@@ -278,4 +278,6 @@ export const lt: Record<string, string> = {
   "Not started on this channel": "Šiame kanale dar nepaleista",
   "Start": "Paleisti",
   "Keep messages deleted by a moderator": "Palikti moderatoriaus ištrintas žinutes",
+  "Translate slang": "Versti žargoną",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Žargonas ir santrumpos pirmiausia užrašomi paprastais žodžiais: „tysm for the sub“ skaitoma kaip „labai ačiū už prenumeratą“. Išjungus, žinutės verčiamos taip, kaip parašytos.",
 };

@@ -278,4 +278,6 @@ export const hi: Record<string, string> = {
   "Not started on this channel": "इस चैनल पर अभी शुरू नहीं हुआ है",
   "Start": "शुरू करें",
   "Keep messages deleted by a moderator": "मॉडरेटर द्वारा हटाए गए मैसेज रखें",
+  "Translate slang": "स्लैंग का अनुवाद",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "स्लैंग और छोटे शब्द पहले आसान शब्दों में लिखे जाते हैं: \"tysm for the sub\" को \"सब्सक्रिप्शन के लिए बहुत धन्यवाद\" पढ़ा जाता है। बंद होने पर संदेश जैसे लिखे गए वैसे ही अनुवाद होते हैं।",
 };

@@ -278,4 +278,6 @@ export const ko: Record<string, string> = {
   "Not started on this channel": "이 채널에서는 아직 시작되지 않음",
   "Start": "시작",
   "Keep messages deleted by a moderator": "모더레이터가 삭제한 메시지 유지",
+  "Translate slang": "은어 번역",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "은어와 줄임말을 먼저 쉬운 말로 풀어 씁니다. \"tysm for the sub\"는 \"구독 정말 고마워요\"로 읽습니다. 끄면 메시지를 입력된 그대로 번역합니다.",
 };

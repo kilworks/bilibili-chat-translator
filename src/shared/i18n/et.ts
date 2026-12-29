@@ -278,4 +278,6 @@ export const et: Record<string, string> = {
   "Not started on this channel": "Sellel kanalil veel käivitamata",
   "Start": "Käivita",
   "Keep messages deleted by a moderator": "Säilita moderaatori kustutatud sõnumid",
+  "Translate slang": "Tõlgi släng",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Släng ja lühendid kirjutatakse kõigepealt lihtsate sõnadega: „tysm for the sub“ loetakse kui „suur aitäh tellimuse eest“. Kui see on väljas, tõlgitakse sõnumid nii, nagu need kirjutati.",
 };
