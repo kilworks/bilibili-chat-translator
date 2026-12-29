@@ -11,6 +11,7 @@ const ui = vi.hoisted(() => ({
   onInsert: undefined as (() => void) | undefined,
   /** The write into the editor, when it goes through the worker. */
   write: undefined as Promise<void> | undefined,
+  abandoned: 0,
   /** The language button is in the box. */
   chipIn: false,
 }));
@@ -31,6 +32,7 @@ const net = vi.hoisted(() => ({
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
 vi.mock('./composeUi', () => ({
+  abandonWrite: () => void ui.abandoned++,
   insertIntoComposer: (_el: HTMLElement, text: string) => {
     ui.inserted.push(text);
     return ui.write && { done: ui.write };
@@ -642,6 +644,31 @@ describe('a key that sends, pressed while the translation is still being written
     expect(press({ shiftKey: true })).toBe(false);
     done();
     await vi.advanceTimersByTimeAsync(0);
+    expect(press({})).toBe(false);
+  });
+
+  it('is given up when the preview stops, off or away from the chat', async () => {
+    ui.write = new Promise<void>(() => undefined);
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    ui.abandoned = 0;
+    controller!.stop();
+    expect(ui.abandoned).toBe(1);
+    controller!.start();
+    expect(press({})).toBe(false);
+  });
+
+  it('is not held in the box of the next channel', async () => {
+    ui.write = new Promise<void>(() => undefined);
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    expect(press({})).toBe(true);
+    const next = composer().cloneNode() as HTMLElement;
+    composer().replaceWith(next);
+    ui.abandoned = 0;
+    // As the page watcher finds it.
+    await vi.advanceTimersByTimeAsync(600);
+    expect(ui.abandoned).toBe(1);
     expect(press({})).toBe(false);
   });
 
