@@ -278,4 +278,6 @@ export const ja: Record<string, string> = {
   "Not started on this channel": "このチャンネルではまだ開始していません",
   "Start": "開始",
   "Keep messages deleted by a moderator": "モデレーターが削除したメッセージを残す",
+  "Translate slang": "スラングを翻訳",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "スラングや略語を、先に普通の言葉に直します。「tysm for the sub」は「サブスク本当にありがとう」と読み取ります。オフにすると、入力されたまま翻訳します。",
 };

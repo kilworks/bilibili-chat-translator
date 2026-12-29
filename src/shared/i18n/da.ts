@@ -278,4 +278,6 @@ export const da: Record<string, string> = {
   "Not started on this channel": "Ikke startet i denne kanal",
   "Start": "Start",
   "Keep messages deleted by a moderator": "Behold beskeder slettet af en moderator",
+  "Translate slang": "Oversæt slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang og forkortelser skrives først om til almindelige ord: \"tysm for the sub\" læses som \"tusind tak for abonnementet\". Når det er slået fra, oversættes beskeder, som de er skrevet.",
 };

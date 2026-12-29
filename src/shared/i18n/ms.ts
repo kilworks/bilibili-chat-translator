@@ -278,4 +278,6 @@ export const ms: Record<string, string> = {
   "Not started on this channel": "Belum dimulakan pada saluran ini",
   "Start": "Mulakan",
   "Keep messages deleted by a moderator": "Simpan mesej yang dipadam oleh moderator",
+  "Translate slang": "Terjemah slanga",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slanga dan singkatan ditulis dahulu dalam perkataan biasa: \"tysm for the sub\" dibaca \"terima kasih banyak atas langganan\". Jika dimatikan, mesej diterjemah seperti yang ditaip.",
 };

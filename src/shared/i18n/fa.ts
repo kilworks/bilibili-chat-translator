@@ -278,4 +278,6 @@ export const fa: Record<string, string> = {
   "Not started on this channel": "در این کانال هنوز شروع نشده",
   "Start": "شروع",
   "Keep messages deleted by a moderator": "نگه داشتن پیام‌هایی که مدیر چت حذف کرده است",
+  "Translate slang": "ترجمهٔ عامیانه",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "اصطلاحات عامیانه و مخفف‌ها اول به زبان ساده نوشته می‌شوند: «tysm for the sub» به‌صورت «خیلی ممنون بابت اشتراک» خوانده می‌شود. وقتی خاموش است، پیام‌ها همان‌طور که نوشته شده‌اند ترجمه می‌شوند.",
 };

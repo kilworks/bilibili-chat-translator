@@ -278,4 +278,6 @@ export const hu: Record<string, string> = {
   "Not started on this channel": "Még nincs elindítva ezen a csatornán",
   "Start": "Indítás",
   "Keep messages deleted by a moderator": "A moderátor által törölt üzenetek megtartása",
+  "Translate slang": "Szleng fordítása",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "A szleng és a rövidítések előbb közérthető szavakat kapnak: a „tysm for the sub” jelentése „nagyon köszönöm az előfizetést”. Kikapcsolva az üzenetek úgy kerülnek fordításra, ahogy beírták őket.",
 };

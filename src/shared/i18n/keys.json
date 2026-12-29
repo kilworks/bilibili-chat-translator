@@ -276,5 +276,7 @@
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*",
   "Not started on this channel",
   "Start",
-  "Keep messages deleted by a moderator"
+  "Keep messages deleted by a moderator",
+  "Translate slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed."
 ]

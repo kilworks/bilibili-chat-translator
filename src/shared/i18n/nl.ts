@@ -278,4 +278,6 @@ export const nl: Record<string, string> = {
   "Not started on this channel": "Nog niet gestart op dit kanaal",
   "Start": "Starten",
   "Keep messages deleted by a moderator": "Berichten bewaren die een moderator heeft verwijderd",
+  "Translate slang": "Straattaal vertalen",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Straattaal en afkortingen worden eerst in gewone woorden gezet: \"tysm for the sub\" wordt gelezen als \"heel erg bedankt voor het abonnement\". Staat dit uit, dan worden berichten vertaald zoals ze zijn getypt.",
 };
