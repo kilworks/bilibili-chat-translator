@@ -37,6 +37,7 @@ import {
   remettreEmotes,
 } from './composeLogic';
 import {
+  abandonWrite,
   insertIntoComposer,
   isComposePreviewMounted,
   isComposePreviewVisible,
@@ -168,6 +169,7 @@ export class ComposeController {
     this.polling = false;
     this.seq.next(); // an answer on its way may be in a language left behind before the next start
     this.asking = undefined;
+    this.abandon();
     this.detachComposer();
     unmountComposePreview();
     unmountLangChip();
@@ -266,6 +268,7 @@ export class ComposeController {
   }
 
   private bindComposer(composer: HTMLElement): void {
+    if (composer !== this.composer) this.abandon();
     this.detachComposer();
     this.composer = composer;
     composer.addEventListener('input', this.onInput);
@@ -552,6 +555,12 @@ export class ComposeController {
     noteComposeInserted();
     // The preview did its job, hide it (the synthetic insert doesn't re-fire `input`).
     this.dismiss();
+  }
+
+  /** The box is left: a write still on its way to it is dropped, and holds nothing in the next one. */
+  private abandon(): void {
+    abandonWrite();
+    this.writing = undefined;
   }
 
   private holdEnter(written: Promise<unknown>): void {
