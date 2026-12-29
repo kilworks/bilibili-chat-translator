@@ -4,7 +4,7 @@ import { send } from '~/shared/messages';
 import { localNumber } from '~/shared/i18n';
 import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
-import { numberField } from '../numberField';
+import { NumberInput } from '../components/NumberInput';
 
 import type { CacheStats, UsageStats } from '~/shared/types';
 
@@ -104,16 +104,7 @@ export function AdvancedSection({ settings, onPatch, stats }: Props) {
           hint={t('Larger = more hits across sessions, more disk space.')}
           live={remplissage}
           input={
-            <input
-              aria-label={t('Cache max entries')}
-              type="number"
-              class="kt-input"
-              min={100}
-              max={20000}
-              step={100}
-              value={settings.cacheMaxEntries}
-              {...numberField(100, 20000, settings.cacheMaxEntries, (n) => onPatch({ cacheMaxEntries: n }))}
-            />
+            <NumberInput label={t('Cache max entries')} min={100} max={20000} step={100} value={settings.cacheMaxEntries} onCommit={(v) => onPatch({ cacheMaxEntries: v })} />
           }
         />
         <Row
@@ -121,15 +112,7 @@ export function AdvancedSection({ settings, onPatch, stats }: Props) {
           hint={t('Older translations are dropped and fetched again when needed.')}
           live={plusVieille}
           input={
-            <input
-              aria-label={t('Keep translations for (hours)')}
-              type="number"
-              class="kt-input"
-              min={1}
-              max={720}
-              value={settings.cacheTtlHours}
-              {...numberField(1, 720, settings.cacheTtlHours, (n) => onPatch({ cacheTtlHours: n }))}
-            />
+            <NumberInput label={t('Keep translations for (hours)')} min={1} max={720} value={settings.cacheTtlHours} onCommit={(v) => onPatch({ cacheTtlHours: v })} />
           }
         />
         <Row
@@ -141,15 +124,7 @@ export function AdvancedSection({ settings, onPatch, stats }: Props) {
               : `${t('Requests sent through this limit:')} ${localNumber(reseau, settings.uiLang)}`
           }
           input={
-            <input
-              aria-label={t('Concurrent translations')}
-              type="number"
-              class="kt-input"
-              min={1}
-              max={16}
-              value={settings.concurrency}
-              {...numberField(1, 16, settings.concurrency, (n) => onPatch({ concurrency: n }))}
-            />
+            <NumberInput label={t('Concurrent translations')} min={1} max={16} value={settings.concurrency} onCommit={(v) => onPatch({ concurrency: v })} />
           }
         />
         <Row
@@ -165,15 +140,7 @@ export function AdvancedSection({ settings, onPatch, stats }: Props) {
                 : `${t('Messages held back by this cap:')} ${localNumber(bloques, settings.uiLang)}`
           }
           input={
-            <input
-              aria-label={t('Per-channel budget (req/min)')}
-              type="number"
-              class="kt-input"
-              min={10}
-              max={2000}
-              value={settings.perChannelBudgetPerMin}
-              {...numberField(10, 2000, settings.perChannelBudgetPerMin, (n) => onPatch({ perChannelBudgetPerMin: n }))}
-            />
+            <NumberInput label={t('Per-channel budget (req/min)')} min={10} max={2000} value={settings.perChannelBudgetPerMin} onCommit={(v) => onPatch({ perChannelBudgetPerMin: v })} />
           }
         />
       </section>
