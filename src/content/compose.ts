@@ -16,7 +16,7 @@ import { detectExtensions } from './platform';
 import { countUsage } from './usage';
 import { createMetrics } from '~/shared/metrics';
 import { send } from '~/shared/messages';
-import { confidentLanguage, detectLanguageWithBrowser } from './langDetect';
+import { confidentLanguage, detectLanguageWithBrowser, guessedLoneWord } from './langDetect';
 import { findComposer } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { mountLangChip, unmountLangChip, updateLangChip } from './langChip';
@@ -24,6 +24,7 @@ import type { MemEntry } from './memcache';
 import {
   COMPOSE_DEBOUNCE_MS,
   COMPOSE_MAX_PER_MIN,
+  WRITE_UNANSWERED_MS,
   RateLimiter,
   Sequencer,
   decideComposeAction,
@@ -94,6 +95,8 @@ export class ComposeController {
    * took the "!" out of the box.
    */
   private readonly drafts = new Map<string, MemEntry>();
+  /** The translation on its way into the box, when the editor is written from the page's world. */
+  private writing: Promise<unknown> | undefined;
   /** Source text we last produced a preview for, drives dedup. */
   private lastSource: string | undefined;
   /** Source text of the translation on its way, if any. */
@@ -373,7 +376,7 @@ export class ComposeController {
     // Looked up or classified above 0.9; undefined when uncertain so the engine detects for itself.
     const confident = words ? confidentLanguage(words) : undefined;
 
-    const action = decideComposeAction(trimmed, this.lastSource, detected, target);
+    const action = decideComposeAction(trimmed, this.lastSource, detected ?? guessedLoneWord(words), target);
     if (__KT_METRICS__) metrics.count(`compose.action.${action}`);
     if (action === 'skip-same-lang') {
       // The number that decides whether this guard should trust `detected` at all.
@@ -543,11 +546,21 @@ export class ComposeController {
       void this.evaluate();
       return;
     }
-    insertIntoComposer(this.composer, this.lastTranslation, this.settings.composeInsertMode);
+    const written = insertIntoComposer(this.composer, this.lastTranslation, this.settings.composeInsertMode);
+    if (written) this.holdEnter(written.done);
     countUsage('compose_insert');
     noteComposeInserted();
     // The preview did its job, hide it (the synthetic insert doesn't re-fire `input`).
     this.dismiss();
+  }
+
+  private holdEnter(written: Promise<unknown>): void {
+    this.writing = written;
+    const free = (): void => {
+      if (this.writing === written) this.writing = undefined;
+    };
+    setTimeout(free, WRITE_UNANSWERED_MS);
+    void written.then(free, free);
   }
 
   /**
@@ -564,6 +577,13 @@ export class ComposeController {
   private handleKeydown(e: KeyboardEvent): void {
     // Tab and Escape belong to the input method while it composes.
     if (e.isComposing) return;
+    // The box still holds what was typed: an Enter now, a second Ctrl+Enter as much as a plain one,
+    // would send it untranslated.
+    if (this.writing && e.key === 'Enter' && !e.shiftKey && e.target instanceof Node && this.composer?.contains(e.target)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (!isComposePreviewVisible()) return;
     if (!(e.target instanceof Node) || !this.composer?.contains(e.target)) return;
     // Tab finishes an open completion list, not ours.
