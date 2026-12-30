@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Settings } from '~/shared/settings';
 import { defaultSettings, watchSettings } from '~/shared/settings';
+import { DEEPL_SETTLED_MS } from '~/shared/constants';
 import { fetchSettings } from '~/shared/settingsClient';
 import { send } from '~/shared/messages';
 import { I18nProvider, useLoadedLocale } from '~/shared/i18nContext';
@@ -31,7 +32,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 /** What decides which engines are in the chain and whether each one can answer. */
-const ENGINE_SETTINGS = ['providerOrder', 'deeplApiKey', 'lingvaInstance'] as const satisfies readonly (keyof Settings)[];
+const ENGINE_SETTINGS = ['providerOrder', 'deeplApiKey', 'deeplPlan', 'lingvaInstance'] as const satisfies readonly (keyof Settings)[];
 
 const DEFAULTS = defaultSettings();
 /** Between two rounds of asking for the settings, when a whole round got no answer. */
@@ -59,6 +60,7 @@ export function App() {
   const closed = useRef(false);
   useEffect(() => () => void (closed.current = true), []);
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
+  const readAgain = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const locale = useLoadedLocale(resolveUiLocale(settings.uiLang));
   const t = useMemo(() => makeT(locale), [locale]);
@@ -147,6 +149,14 @@ export function App() {
     if (res?.type === 'settings') {
       setSaveError(undefined);
       setSettings(res.payload);
+      // The states were read once, at opening: a key just typed left DeepL on "Paused", and an
+      // engine just added had no state at all.
+      if (ENGINE_SETTINGS.some((k) => k in patchValue)) void loadProviders().catch(() => undefined);
+      // DeepL rests five minutes for a refused key, and the worker ends that rest only once the typing stops.
+      if ('deeplApiKey' in patchValue || 'deeplPlan' in patchValue) {
+        clearTimeout(readAgain.current);
+        readAgain.current = setTimeout(() => void loadProviders().catch(() => undefined), DEEPL_SETTLED_MS + 200);
+      }
       setSavedAt(Date.now());
       setTimeout(() => setSavedAt(undefined), 1500);
     } else {
@@ -244,7 +254,7 @@ export function App() {
           {stored && tab === 'filters' && (
             <FilterSection settings={settings} onPatch={patch} stats={stats} />
           )}
-          {stored && tab === 'advanced' && <AdvancedSection settings={settings} onPatch={patch} stats={stats} />}
+          {stored && tab === 'advanced' && <AdvancedSection settings={settings} onPatch={patch} stats={stats} onStats={setStats} />}
           {tab === 'activity' && (
             <>
               {stats && <UsageTrend stats={stats} uiLang={settings.uiLang} />}
