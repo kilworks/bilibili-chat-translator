@@ -45,7 +45,7 @@ import { localEngine } from './localEngine';
 import { channelFromPath as extractChannelSlug, logPlatform, refresh7TV, ROW_SELECTOR } from './platform';
 import { resolveBrowserLang, uiLocale, withFavorite } from '~/shared/languages';
 import { memoriserLangueChaine, vueDeChaine, type ChannelPause } from '~/shared/channelLang';
-import { readStarted, setStarted } from '~/shared/startedChannels';
+import { BAR_PAUSED, readStarted, setStarted } from '~/shared/startedChannels';
 import { EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
 import { msg as localised, setChatTable, setContentLocale } from './msg';
 import { send } from '~/shared/messages';
@@ -186,8 +186,14 @@ async function main(): Promise<void> {
    */
   // Channels the reader switched on in this tab; read once, rewritten by the bar in the manual start mode.
   let started: ReadonlySet<string> = readStarted();
+  let barPaused: ReadonlySet<string> = readStarted(BAR_PAUSED);
   // Manual start: this tab's channel is held back until the reader switches it on.
   const isWaiting = (): boolean => settings.startMode === 'manual' && !!currentSlug && !started.has(currentSlug);
+  /** For the popup: held back, and whether by the reader's own pause on the bar rather than never started. */
+  const startState = (): { waiting: boolean; paused?: true } => ({
+    waiting: isWaiting(),
+    paused: (isWaiting() && barPaused.has(currentSlug!)) || undefined,
+  });
   function vueLocale(base: Settings = settings, slug = currentSlug): Settings {
     const vue = vueDeChaine(base, slug, started);
     // The names in the lists take the spelling of those read on the page.
@@ -325,6 +331,7 @@ async function main(): Promise<void> {
             const sansElle = settings.pausedChannels.filter((c) => c !== slug);
             if (settings.startMode === 'manual') {
               const waited = !started.has(slug);
+              if (!enabled) barPaused = setStarted(slug, true, BAR_PAUSED);
               startHere(slug, enabled);
               // Paused before manual start was chosen: starting it here lifts that too.
               const resume = enabled && settings.pausedChannels.includes(slug) ? { slug, on: false } : undefined;
@@ -822,9 +829,9 @@ async function main(): Promise<void> {
       // little later when no frame showed a chat.
       if (msg.type === START_SET && currentSlug && settings.startMode === 'manual') startHere(currentSlug, true);
       if (currentSlug && findChatPanel()) {
-        sendResponse({ waiting: isWaiting() });
+        sendResponse(startState());
       } else if (isTopFrame()) {
-        setTimeout(() => sendResponse({ waiting: isWaiting() }), START_FALLBACK_MS);
+        setTimeout(() => sendResponse(startState()), START_FALLBACK_MS);
         return true;
       }
     }

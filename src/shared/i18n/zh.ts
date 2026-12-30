@@ -305,7 +305,7 @@ export const zh: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": '没有内置公共服务器。如需使用，请填写你自己的 https:// Lingva 服务器。',
   "Keep messages deleted by a moderator": '保留被管理员删除的消息',
   "Not tested with a real account: writing in Bilibili chat requires a Bilibili account.": "尚未使用真实账号测试：在哔哩哔哩聊天中发言需要哔哩哔哩账号。",
-  "Not started on this channel": "此频道尚未开始",
+  "Not started on this channel": "此直播间尚未开始",
   "Start": "开始",
   "Translate slang": "翻译俚语",
   "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "俚语和缩写会先改写成通俗的说法：“tysm for the sub”会读作“非常感谢你的订阅”。关闭后，消息按原文翻译。",

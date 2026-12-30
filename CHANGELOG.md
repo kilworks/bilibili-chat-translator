@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Popup, with "Translate a channel only after I switch it on in the bar": a channel you started, then paused from the bar, reads "Paused on this channel" with Resume, not "Not started". Resume takes one click on a channel you had also paused before choosing that option. In Chinese and Cantonese, the card names the channel with the same word in both cases.
 - Popup: in the longest languages (Tamil), a button could stick out of its card, cut by the popup's edge, and the popup could pass its 600 px and scroll. Options, About: a long word no longer runs out of its card at high zoom.
 - A draft that starts with a command ("!sr song", "/ban name") was translated whole, and the bot or the site no longer knew it. The command now stays as typed: only the sentence behind "!tts" or "/me" is translated.
 - Writing with an input method (Chinese, Japanese, Korean, Vietnamese): Tab, Enter and Escape now belong to it while a word is open, and Cmd+Enter pressed on an open word inserts the translation once it closes.
