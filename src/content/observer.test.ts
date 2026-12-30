@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 describe('a row whose contents change in place', () => {
-  // A list can fill a row node with another message where it stands. The row is then the mutation TARGET and never an added
+  // A site can fill a row node with another message where it stands. The row is then the mutation TARGET and never an added
   // node, so collecting candidates from added nodes alone walks straight past it.
   it('is delivered again', () => {
     const seen: string[] = [];

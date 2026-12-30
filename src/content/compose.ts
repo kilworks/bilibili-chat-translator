@@ -92,8 +92,8 @@ export class ComposeController {
   private readonly limiter = new RateLimiter(COMPOSE_MAX_PER_MIN, 60_000);
   /**
    * Translations of this page's drafts, by their exact words. The caches of the chat fold case and the
-   * punctuation at the ends: from them, "hola!" was answered with the translation of "hola", and Tab
-   * took the "!" out of the box.
+   * punctuation or emoji at the ends: from them, "hola 😂" was answered with the translation of "hola",
+   * and Tab took the emoji out of the box.
    */
   private readonly drafts = new Map<string, MemEntry>();
   /** The translation on its way into the box, when the editor is written from the page's world. */
@@ -398,7 +398,7 @@ export class ComposeController {
       // 'skip-unchanged' → the panel already shows the right thing, leave it.
       if (action !== 'skip-unchanged') {
         updateComposePreview({ kind: 'hidden' });
-        // The last text may come back, once a word is typed again: it must not read as unchanged.
+        // The last text may come back, once a command is taken off or a word typed again: it must not read as unchanged.
         this.lastSource = undefined;
         if (action === 'skip-empty') this.sessionCounted = false;
       }
@@ -406,8 +406,7 @@ export class ComposeController {
     }
 
     // Instant path: in-tab cache hit, zero network, no spinner.
-    // A draft's key: its words, the language asked for, and the one read, which the second try is asked in
-    // (see ownLangToAsk). Taken now: the settings may change while the answer is on its way.
+    // Taken now: the settings may change while the answer is on its way.
     const reads = resolveTargetLang(this.settings.targetLang);
     const draftKey = `${target}\n${reads}\n${trimmed}`;
     const cached = this.drafts.get(draftKey);

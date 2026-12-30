@@ -379,6 +379,7 @@ describe('when the preview is off', () => {
     net.gate = new Promise<void>((r) => (answer = r));
     typeInto(composer(), 'nos vemos en la proxima partida');
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    // On its way: the panel shows nothing yet for a first translation.
     expect(net.asked).toEqual(['nos vemos en la proxima partida']);
     controller!.updateSettings({ ...base, enabled: false });
     answer();
@@ -457,6 +458,7 @@ describe('the ends of what was typed', () => {
   });
 });
 
+// "bon stream" came back as 본 스트림: with no source named, the engine took it for English and spelled it.
 describe('a short line whose language nobody names', () => {
   const start = async (text: string, detects: string, over: Partial<ReturnType<typeof defaultSettings>> = {}) => {
     controller?.stop();
