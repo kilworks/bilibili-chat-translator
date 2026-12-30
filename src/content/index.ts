@@ -599,6 +599,7 @@ async function main(): Promise<void> {
     observer.reset();
     // A row read by the reset can be the first of a paused live: it stopped the observer, which stays so.
     if (vueLocale().enabled) observer.start();
+    // A line deleted meanwhile was just drawn: the words blocked meanwhile hide it too.
     pipeline.reapplyBlocked();
   }
 
@@ -724,7 +725,7 @@ async function main(): Promise<void> {
     applySettings(settings, before);
   }
 
-  /** The settings the lines on screen were read under when their room was turned off, for when it is back on. */
+  /** The settings the lines on screen were read under when their channel was turned off, for when it is back on. */
   let readAs: { slug: string | undefined; vue: Settings } | undefined;
 
   const applySettings = (next: Settings, before?: Settings): void => {

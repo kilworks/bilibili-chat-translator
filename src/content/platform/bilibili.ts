@@ -77,6 +77,9 @@ export const COMPOSE_SELECTORS = [
 /** The row of the message box, where the language chip sits. Present signed out too, with the notice. */
 export const ACTION_BAR_SELECTOR = '#control-panel-ctnr-box .chat-input-ctnr';
 
+/** Read signed out in three rooms (2026-12-30): a div, beside the place of the message box. */
+export const SEND_BUTTON = '#control-panel-ctnr-box .send-btn-wrapper';
+
 /**
  * The room of a live page: `/5050`, or `/blanc/7734200` inside a big event page. Rooms are numbers
  * (every link of the home page and the room list API, 2026-12-15); a word is a site section.

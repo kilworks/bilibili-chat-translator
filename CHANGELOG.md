@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A draft that starts with a command ("!sr song", "/ban name") was translated whole, and the bot or the site no longer knew it. The command now stays as typed: only the sentence behind "!tts" or "/me" is translated.
+- Writing with an input method (Chinese, Japanese, Korean, Vietnamese): Tab, Enter and Escape now belong to it while a word is open, and Cmd+Enter pressed on an open word inserts the translation once it closes.
+- A click on the send button right after the translation was inserted no longer sends the draft before the box holds it.
+- A draft lost part of a word with an accent and an inner capital, and a game with its number: "ÇokGüzel bir gün" and "csGO2 tonight" now stay whole.
+- The preview of your draft jumped to the top of the page while our own language menu was open. It stays on the message box.
+- Options, Providers: DeepL read "Needs a key" or "Paused" until the page was opened again, even once its key was saved or corrected.
+- Options, Advanced: "Clear translation cache" and "Reset usage stats" left the old numbers on the page.
+- "thats ure problem" and "is that ure dog" were read as "you're". They now give "your".
 - After an outage, a line refused for itself (no translation for it) cancelled the retry already on its way: on a quiet chat, the lines left untranslated were not asked again.
 - The bar read "Translating" on a chat where nothing was translated. It now says "Chat in your language" when the first lines need no translation, and "Translation failed", with a grey dot, while no translation service answers.
 - "Retrying shortly" was not true on a quiet chat: a refused line waited for another message. One line now tries again on its own every 40 seconds until a service answers.
