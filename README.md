@@ -275,20 +275,16 @@ node scripts/dom-drift-selftest.mjs             # proves the drift check can tur
 passes. To try a build by hand without waiting for a busy room, paste `scripts/bilibili-fake-chat.js` in the console of a
 live: it adds made-up rows the extension reads like real ones.
 
-### Files shared with the sister extensions
+### Files shared with the other extensions
 
-The 355 files listed in [sister.txt](sister.txt) are meant to be the same byte for byte in Twitch Chat Translator: engines,
-cache, language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the
-two (also on every pull request, `.github/workflows/sister.yml`). Fixes brought from Kick Chat Translator on 2026-12-29 came without its new features, so
-some listed files differ from Twitch's until both hold the same code, and the check is red until then:
+The files listed in [shared.sha256](shared.sha256) come from the source common to the SOOP, Bilibili, YouTube and Douyin
+extensions: engines, cache, language detection, settings, popup, options, most tests. Never edit one here: the fix is made in
+the common source, whose tool writes the files and their SHA-256 in each repository. On every pull request
+(`.github/workflows/sister.yml`), the check fails when one of them was changed or removed by hand:
 
 ```bash
-node scripts/sister.mjs check ../twitch-chat-translator
+sha256sum --check --quiet shared.sha256
 ```
-
-It names 51 files today. 47 hold the button that reports a bad translation, or its texts, which this extension does not have.
-The engine card says "nothing sent online", true here only, since the compose preview is off in that mode. One test reads
-emoji drawn as images. The last one waits for the option that keeps deleted messages.
 
 What belongs to Bilibili alone: the platform layer, the chat script that drives it, the message box writer
 (`src/background/bilibiliWrite.ts`), the colours, the interface texts and the tools above.
